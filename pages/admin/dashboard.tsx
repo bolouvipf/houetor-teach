@@ -10,25 +10,16 @@ import { UserRole, Profile, Session, Participant, HandRaiseEvent } from '../../t
 import StudentGrid from '../../components/StudentGrid'
 import Navbar from '../../components/Navbar'
 
-// ---------------------------------------------------------------------------
-// Supabase client
-// ---------------------------------------------------------------------------
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 )
 
-// ---------------------------------------------------------------------------
-// Types local à cette page uniquement (données enrichies pour l'UI)
-// ---------------------------------------------------------------------------
 interface SessionWithStats extends Session {
   participantCount: number
   pendingHandRaises: number
 }
 
-// ---------------------------------------------------------------------------
-// Component
-// ---------------------------------------------------------------------------
 export default function DashboardPage() {
   const router = useRouter()
 
@@ -39,53 +30,33 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  // -------------------------------------------------------------------------
-  // Auth guard — redirect to login if no session
-  // -------------------------------------------------------------------------
   useEffect(() => {
     const checkAuth = async () => {
       const { data: { session } } = await supabase.auth.getSession()
+      if (!session) { router.push('/auth/login'); return }
 
-      if (!session) {
-        router.push('/auth/login')
-        return
-      }
-
-      // Fetch profile from profiles table
       const { data: profileData, error: profileError } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', session.user.id)
-        .single()
+        .from('profiles').select('*').eq('id', session.user.id).single()
 
-      if (profileError || !profileData) {
-        router.push('/auth/login')
-        return
-      }
+      if (profileError || !profileData) { router.push('/auth/login'); return }
 
-      // Only ADMIN and SUPER_ADMIN can access this page
       const role = profileData.role as UserRole
       if (role !== UserRole.ADMIN && role !== UserRole.SUPER_ADMIN) {
-        router.push('/student/view')
-        return
+        router.push('/student/view'); return
       }
 
       setProfile({
         id: profileData.id,
         email: profileData.email,
-        fullName: profileData.full_name,   // snake_case → camelCase
+        fullName: profileData.full_name,
         role: profileData.role,
         avatarUrl: profileData.avatar_url,
         createdAt: new Date(profileData.created_at),
       })
     }
-
     checkAuth()
   }, [router])
 
-  // -------------------------------------------------------------------------
-  // Fetch sessions + participants + hand raises once profile is loaded
-  // -------------------------------------------------------------------------
   useEffect(() => {
     if (!profile) return
 
@@ -94,11 +65,8 @@ export default function DashboardPage() {
       setError(null)
 
       try {
-        // 1. Fetch sessions created by this admin (or all for SUPER_ADMIN)
         const sessionsQuery = supabase
-          .from('sessions')
-          .select('*')
-          .order('created_at', { ascending: false })
+          .from('sessions').select('*').order('created_at', { ascending: false })
 
         const { data: sessionsData, error: sessionsError } =
           profile.role === UserRole.SUPER_ADMIN
@@ -107,25 +75,18 @@ export default function DashboardPage() {
 
         if (sessionsError) throw sessionsError
 
-        // 2. Fetch all participants for those sessions
         const sessionIds = (sessionsData ?? []).map((s: Record<string, unknown>) => s.id)
 
         const { data: participantsData, error: participantsError } =
           sessionIds.length > 0
-            ? await supabase
-                .from('participants')
-                .select('*')
-                .in('session_id', sessionIds)
+            ? await supabase.from('participants').select('*').in('session_id', sessionIds)
             : { data: [], error: null }
 
         if (participantsError) throw participantsError
 
-        // 3. Fetch pending hand raises
         const { data: handRaisesData, error: handRaisesError } =
           sessionIds.length > 0
-            ? await supabase
-                .from('hand_raise_events')
-                .select('*')
+            ? await supabase.from('hand_raise_events').select('*')
                 .in('session_id', sessionIds)
                 .eq('resolved_status', 'pending')
                 .order('timestamp', { ascending: false })
@@ -133,7 +94,6 @@ export default function DashboardPage() {
 
         if (handRaisesError) throw handRaisesError
 
-        // 4. Map raw Supabase rows → typed interfaces (snake_case → camelCase)
         const mappedParticipants: Participant[] = (participantsData ?? []).map(
           (p: Record<string, unknown>) => ({
             id: p.id as string,
@@ -156,16 +116,10 @@ export default function DashboardPage() {
           })
         )
 
-        // 5. Enrich sessions with stats
         const enrichedSessions: SessionWithStats[] = (sessionsData ?? []).map(
           (s: Record<string, unknown>) => {
-            const sessionParticipants = mappedParticipants.filter(
-              p => p.sessionId === s.id
-            )
-            const pendingHandRaises = mappedHandRaises.filter(
-              h => h.sessionId === s.id
-            ).length
-
+            const sessionParticipants = mappedParticipants.filter(p => p.sessionId === s.id)
+            const pendingHandRaises = mappedHandRaises.filter(h => h.sessionId === s.id).length
             return {
               id: s.id as string,
               title: s.title as string,
@@ -194,34 +148,24 @@ export default function DashboardPage() {
     fetchData()
   }, [profile])
 
-  // -------------------------------------------------------------------------
-  // Handlers
-  // -------------------------------------------------------------------------
   const handleSignOut = async () => {
     await supabase.auth.signOut()
     router.push('/auth/login')
   }
 
-  // Placeholder — will be wired to LiveKit in Phase 3
   const handleCutWebcam = (participantId: string) => {
     console.log(`[TODO] Cut webcam for participant: ${participantId}`)
   }
 
-  // -------------------------------------------------------------------------
-  // Render helpers
-  // -------------------------------------------------------------------------
   const activeSessions = sessions.filter(s => s.status === 'active')
   const totalPendingHandRaises = handRaises.length
 
-  // -------------------------------------------------------------------------
-  // Render
-  // -------------------------------------------------------------------------
   if (!profile) {
     return (
-      <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-        <div className="flex items-center gap-3 text-gray-400">
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--ht-bg)' }}>
+        <div className="flex items-center gap-3" style={{ color: 'var(--ht-text-muted)' }}>
           <svg className="animate-spin" width="20" height="20" viewBox="0 0 20 20" fill="none">
-            <circle cx="10" cy="10" r="8" stroke="currentColor" strokeWidth="2" strokeDasharray="25 20" />
+            <circle cx="10" cy="10" r="8" stroke="#E8714A" strokeWidth="2" strokeDasharray="25 20" />
           </svg>
           Vérification de l&apos;authentification…
         </div>
@@ -230,23 +174,24 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white">
-      {/* ——— Navbar ——— */}
+    <div className="min-h-screen" style={{ backgroundColor: 'var(--ht-bg)', color: 'var(--ht-text)' }}>
       <Navbar profile={profile} currentPage="dashboard" />
 
-      {/* ——— Main content ——— */}
       <main className="max-w-7xl mx-auto px-6 py-8">
         {/* Page header */}
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-2xl font-bold text-white">Dashboard</h1>
-            <p className="text-gray-500 text-sm mt-0.5">
+            <h1 className="text-2xl font-bold" style={{ color: 'var(--ht-text)' }}>Dashboard</h1>
+            <p className="text-sm mt-0.5" style={{ color: 'var(--ht-text-muted)' }}>
               Bonjour, {profile.fullName.split(' ')[0]} 👋
             </p>
           </div>
           <Link
             href="/admin/sessions"
-            className="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors flex items-center gap-2"
+            className="text-sm font-medium px-4 py-2 rounded-lg transition-colors flex items-center gap-2"
+            style={{ backgroundColor: 'var(--ht-primary)', color: '#fff' }}
+            onMouseEnter={e => (e.currentTarget.style.backgroundColor = 'var(--ht-primary-dark)')}
+            onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'var(--ht-primary)')}
           >
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
               <path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -255,82 +200,87 @@ export default function DashboardPage() {
           </Link>
         </div>
 
-        {/* Error state */}
+        {/* Error */}
         {error && (
-          <div className="bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 mb-6 flex items-center gap-3">
+          <div className="rounded-xl px-4 py-3 mb-6 flex items-center gap-3"
+            style={{ backgroundColor: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)' }}>
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
               <circle cx="8" cy="8" r="7" stroke="#f87171" strokeWidth="1.5" />
               <path d="M8 5v4M8 11v.5" stroke="#f87171" strokeWidth="1.5" strokeLinecap="round" />
             </svg>
-            <p className="text-red-400 text-sm">{error}</p>
+            <p className="text-sm" style={{ color: '#f87171' }}>{error}</p>
           </div>
         )}
 
-        {/* ——— Stats cards ——— */}
+        {/* Stats cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          {/* Active sessions */}
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
+          {/* Sessions actives */}
+          <div className="rounded-xl p-5" style={{ backgroundColor: 'var(--ht-bg-card)', border: '1px solid var(--ht-border)' }}>
             <div className="flex items-center justify-between mb-3">
-              <p className="text-gray-400 text-xs font-medium uppercase tracking-wide">Sessions actives</p>
-              <div className="w-7 h-7 bg-emerald-500/10 rounded-lg flex items-center justify-center">
+              <p className="text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--ht-text-muted)' }}>Sessions actives</p>
+              <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'rgba(16,185,129,0.1)' }}>
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                   <circle cx="7" cy="7" r="3" fill="#10b981" />
                   <circle cx="7" cy="7" r="6" stroke="#10b981" strokeWidth="1.2" opacity="0.3" />
                 </svg>
               </div>
             </div>
-            <p className="text-3xl font-bold text-white">{activeSessions.length}</p>
+            <p className="text-3xl font-bold" style={{ color: 'var(--ht-text)' }}>{activeSessions.length}</p>
           </div>
 
           {/* Total sessions */}
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
+          <div className="rounded-xl p-5" style={{ backgroundColor: 'var(--ht-bg-card)', border: '1px solid var(--ht-border)' }}>
             <div className="flex items-center justify-between mb-3">
-              <p className="text-gray-400 text-xs font-medium uppercase tracking-wide">Total sessions</p>
-              <div className="w-7 h-7 bg-indigo-500/10 rounded-lg flex items-center justify-center">
+              <p className="text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--ht-text-muted)' }}>Total sessions</p>
+              <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'rgba(232,113,74,0.1)' }}>
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                  <rect x="1" y="3" width="12" height="9" rx="1.5" stroke="#818cf8" strokeWidth="1.4" />
-                  <path d="M5 3V2M9 3V2" stroke="#818cf8" strokeWidth="1.4" strokeLinecap="round" />
+                  <rect x="1" y="3" width="12" height="9" rx="1.5" stroke="#E8714A" strokeWidth="1.4" />
+                  <path d="M5 3V2M9 3V2" stroke="#E8714A" strokeWidth="1.4" strokeLinecap="round" />
                 </svg>
               </div>
             </div>
-            <p className="text-3xl font-bold text-white">{sessions.length}</p>
+            <p className="text-3xl font-bold" style={{ color: 'var(--ht-text)' }}>{sessions.length}</p>
           </div>
 
           {/* Participants */}
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
+          <div className="rounded-xl p-5" style={{ backgroundColor: 'var(--ht-bg-card)', border: '1px solid var(--ht-border)' }}>
             <div className="flex items-center justify-between mb-3">
-              <p className="text-gray-400 text-xs font-medium uppercase tracking-wide">Participants</p>
-              <div className="w-7 h-7 bg-blue-500/10 rounded-lg flex items-center justify-center">
+              <p className="text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--ht-text-muted)' }}>Participants</p>
+              <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'rgba(232,113,74,0.08)' }}>
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                  <circle cx="5" cy="4" r="2.5" stroke="#60a5fa" strokeWidth="1.4" />
-                  <path d="M1 12c0-2.2 1.8-4 4-4s4 1.8 4 4" stroke="#60a5fa" strokeWidth="1.4" strokeLinecap="round" />
-                  <circle cx="10" cy="4" r="2" stroke="#60a5fa" strokeWidth="1.2" opacity="0.6" />
-                  <path d="M12 12c0-1.7-1-3-2.5-3.5" stroke="#60a5fa" strokeWidth="1.2" strokeLinecap="round" opacity="0.6" />
+                  <circle cx="5" cy="4" r="2.5" stroke="#E8714A" strokeWidth="1.4" />
+                  <path d="M1 12c0-2.2 1.8-4 4-4s4 1.8 4 4" stroke="#E8714A" strokeWidth="1.4" strokeLinecap="round" />
+                  <circle cx="10" cy="4" r="2" stroke="#E8714A" strokeWidth="1.2" opacity="0.5" />
+                  <path d="M12 12c0-1.7-1-3-2.5-3.5" stroke="#E8714A" strokeWidth="1.2" strokeLinecap="round" opacity="0.5" />
                 </svg>
               </div>
             </div>
-            <p className="text-3xl font-bold text-white">{participants.length}</p>
+            <p className="text-3xl font-bold" style={{ color: 'var(--ht-text)' }}>{participants.length}</p>
           </div>
 
-          {/* Pending hand raises */}
-          <div className={`bg-gray-900 border rounded-xl p-5 ${totalPendingHandRaises > 0 ? 'border-amber-500/30' : 'border-gray-800'}`}>
+          {/* Mains levées */}
+          <div className="rounded-xl p-5" style={{
+            backgroundColor: 'var(--ht-bg-card)',
+            border: totalPendingHandRaises > 0 ? '1px solid rgba(245,158,11,0.3)' : '1px solid var(--ht-border)'
+          }}>
             <div className="flex items-center justify-between mb-3">
-              <p className="text-gray-400 text-xs font-medium uppercase tracking-wide">Mains levées</p>
-              <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${totalPendingHandRaises > 0 ? 'bg-amber-500/10' : 'bg-gray-800'}`}>
+              <p className="text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--ht-text-muted)' }}>Mains levées</p>
+              <div className="w-7 h-7 rounded-lg flex items-center justify-center"
+                style={{ backgroundColor: totalPendingHandRaises > 0 ? 'rgba(245,158,11,0.1)' : 'var(--ht-border)' }}>
                 <span className="text-sm">✋</span>
               </div>
             </div>
-            <p className={`text-3xl font-bold ${totalPendingHandRaises > 0 ? 'text-amber-400' : 'text-white'}`}>
+            <p className="text-3xl font-bold" style={{ color: totalPendingHandRaises > 0 ? '#f59e0b' : 'var(--ht-text)' }}>
               {totalPendingHandRaises}
             </p>
           </div>
         </div>
 
-        {/* ——— Active sessions ——— */}
+        {/* Sessions actives */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-semibold text-white">Sessions actives</h2>
-            <Link href="/admin/sessions" className="text-xs text-indigo-400 hover:text-indigo-300 transition-colors">
+            <h2 className="text-base font-semibold" style={{ color: 'var(--ht-text)' }}>Sessions actives</h2>
+            <Link href="/admin/sessions" className="text-xs transition-colors" style={{ color: 'var(--ht-primary)' }}>
               Voir toutes →
             </Link>
           </div>
@@ -338,42 +288,35 @@ export default function DashboardPage() {
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {[1, 2, 3].map(i => (
-                <div key={i} className="bg-gray-900 border border-gray-800 rounded-xl p-5 animate-pulse">
-                  <div className="h-4 bg-gray-800 rounded w-2/3 mb-3" />
-                  <div className="h-3 bg-gray-800 rounded w-1/3" />
+                <div key={i} className="rounded-xl p-5 animate-pulse" style={{ backgroundColor: 'var(--ht-bg-card)', border: '1px solid var(--ht-border)' }}>
+                  <div className="h-4 rounded w-2/3 mb-3" style={{ backgroundColor: 'var(--ht-border)' }} />
+                  <div className="h-3 rounded w-1/3" style={{ backgroundColor: 'var(--ht-border)' }} />
                 </div>
               ))}
             </div>
           ) : activeSessions.length === 0 ? (
-            <div className="bg-gray-900 border border-gray-800 border-dashed rounded-xl p-10 text-center">
-              <p className="text-gray-500 text-sm mb-3">Aucune session active pour le moment.</p>
-              <Link
-                href="/admin/sessions"
-                className="text-indigo-400 hover:text-indigo-300 text-sm transition-colors"
-              >
+            <div className="rounded-xl p-10 text-center" style={{ backgroundColor: 'var(--ht-bg-card)', border: '1px dashed var(--ht-border)' }}>
+              <p className="text-sm mb-3" style={{ color: 'var(--ht-text-muted)' }}>Aucune session active pour le moment.</p>
+              <Link href="/admin/sessions" className="text-sm transition-colors" style={{ color: 'var(--ht-primary)' }}>
                 Créer votre première session →
               </Link>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {activeSessions.map(session => (
-                <div
-                  key={session.id}
-                  className="bg-gray-900 border border-gray-800 hover:border-gray-700 rounded-xl p-5 transition-colors"
-                >
-                  {/* Session header */}
+                <div key={session.id} className="rounded-xl p-5 transition-colors"
+                  style={{ backgroundColor: 'var(--ht-bg-card)', border: '1px solid var(--ht-border)' }}>
                   <div className="flex items-start justify-between mb-3">
-                    <h3 className="text-white font-medium text-sm leading-tight pr-2">
+                    <h3 className="text-sm font-medium leading-tight pr-2" style={{ color: 'var(--ht-text)' }}>
                       {session.title}
                     </h3>
-                    <span className="shrink-0 flex items-center gap-1 bg-emerald-500/10 text-emerald-400 text-xs px-2 py-0.5 rounded-full">
+                    <span className="shrink-0 flex items-center gap-1 text-xs px-2 py-0.5 rounded-full"
+                      style={{ backgroundColor: 'rgba(16,185,129,0.1)', color: '#10b981' }}>
                       <span className="w-1 h-1 bg-emerald-400 rounded-full animate-pulse" />
                       Live
                     </span>
                   </div>
-
-                  {/* Stats */}
-                  <div className="flex items-center gap-4 text-xs text-gray-500 mb-4">
+                  <div className="flex items-center gap-4 text-xs mb-4" style={{ color: 'var(--ht-text-muted)' }}>
                     <span className="flex items-center gap-1">
                       <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
                         <circle cx="4.5" cy="3.5" r="2" stroke="currentColor" strokeWidth="1.2" />
@@ -382,16 +325,15 @@ export default function DashboardPage() {
                       {session.participantCount} / {session.maxStudents}
                     </span>
                     {session.pendingHandRaises > 0 && (
-                      <span className="flex items-center gap-1 text-amber-400">
+                      <span className="flex items-center gap-1" style={{ color: '#f59e0b' }}>
                         ✋ {session.pendingHandRaises}
                       </span>
                     )}
                   </div>
-
-                  {/* Actions */}
                   <Link
                     href={`/admin/session/${session.id}`}
-                    className="block w-full text-center bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium py-2 rounded-lg transition-colors"
+                    className="block w-full text-center text-xs font-medium py-2 rounded-lg transition-colors"
+                    style={{ backgroundColor: 'var(--ht-primary)', color: '#fff' }}
                   >
                     Rejoindre la session
                   </Link>
@@ -401,13 +343,13 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {/* ——— StudentGrid (participants de la session la plus récente active) ——— */}
+        {/* StudentGrid */}
         {activeSessions.length > 0 && (
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base font-semibold text-white">
+              <h2 className="text-base font-semibold" style={{ color: 'var(--ht-text)' }}>
                 Vue élèves —{' '}
-                <span className="text-gray-400 font-normal">{activeSessions[0].title}</span>
+                <span style={{ color: 'var(--ht-text-muted)', fontWeight: 400 }}>{activeSessions[0].title}</span>
               </h2>
             </div>
             <StudentGrid
