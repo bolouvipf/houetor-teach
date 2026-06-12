@@ -173,8 +173,27 @@ export default function LiveSessionPage() {
     }
   }
 
-  const handleCutWebcam = (participantId: string) => {
-    console.log('TODO Phase 3 - Mute webcam for: ' + participantId)
+  const handleCutWebcam = async (participantId: string) => {
+    if (!sessionId) return
+    const participant = participants.find(p => p.id === participantId)
+    if (!participant) return
+    try {
+      const res = await fetch('/api/livekit/mute', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          roomId: sessionId,
+          participantIdentity: participant.userId,
+          muted: true,
+        }),
+      })
+      if (!res.ok) throw new Error('Mute API failed')
+      setParticipants(prev => prev.map(p =>
+        p.id === participantId ? { ...p, webcamActive: false } : p
+      ))
+    } catch (err) {
+      console.error('[Mute webcam]', err)
+    }
   }
 
   if (loading || !profile) return (

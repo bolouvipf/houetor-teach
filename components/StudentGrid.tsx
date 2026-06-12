@@ -24,16 +24,20 @@ const StudentCard = ({ participant, handRaised, onSelect, onCutWebcam, onExpandS
   <div
     onClick={onSelect}
     className={[
-      'relative bg-gray-900 border rounded-xl overflow-hidden aspect-video',
+      'relative rounded-xl overflow-hidden aspect-video',
       'flex items-center justify-center group transition-all duration-150',
-      handRaised ? 'border-amber-500/50 shadow-amber-500/10 shadow-lg' : 'border-gray-800 hover:border-gray-700',
+      handRaised ? 'shadow-amber-500/10 shadow-lg' : '',
       onSelect ? 'cursor-pointer' : ''
     ].join(' ')}
+    style={{
+      backgroundColor: 'var(--ht-bg-card)',
+      border: handRaised ? '1px solid rgba(245,158,11,0.5)' : '1px solid var(--ht-border)'
+    }}
   >
     {participant.webcamActive ? (
       <WebcamView participantId={participant.userId} />
     ) : (
-      <div className="flex flex-col items-center gap-1.5 text-gray-700">
+      <div className="flex flex-col items-center gap-1.5" style={{ color: 'var(--ht-text-dim)' }}>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
           <circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="1.6" />
           <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -55,7 +59,8 @@ const StudentCard = ({ participant, handRaised, onSelect, onCutWebcam, onExpandS
       </button>
     )}
     {participant.screenActive && (
-      <div className="absolute top-2 left-2 flex items-center gap-1 bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 text-[10px] px-1.5 py-0.5 rounded">
+      <div className="absolute top-2 left-2 flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded"
+        style={{ backgroundColor: 'rgba(232,113,74,0.15)', border: '1px solid rgba(232,113,74,0.3)', color: '#E8714A' }}>
         Écran
       </div>
     )}
@@ -64,7 +69,7 @@ const StudentCard = ({ participant, handRaised, onSelect, onCutWebcam, onExpandS
         <span className="text-xs">✋</span>
       </div>
     )}
-    <div className="absolute bottom-2 left-2 text-[10px] text-gray-500 font-mono">
+    <div className="absolute bottom-2 left-2 text-[10px] font-mono" style={{ color: 'var(--ht-text-muted)' }}>
       {participant.userId.slice(0, 8)}
     </div>
     <div className="absolute bottom-2 right-2">
@@ -86,9 +91,16 @@ const StudentCard = ({ participant, handRaised, onSelect, onCutWebcam, onExpandS
           </button>
         )}
         <button
-          onClick={(e) => { e.stopPropagation(); onCutWebcam() }}
-          className="bg-red-500/20 border border-red-500/40 text-red-400 text-xs px-3 py-1.5 rounded-lg hover:bg-red-500/30 transition-colors"
+          onClick={(e) => {
+            e.stopPropagation()
+            if (window.confirm('Couper la webcam de cet élève ?')) onCutWebcam()
+          }}
+          className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg transition-colors"
+          style={{ backgroundColor: 'rgba(239,68,68,0.2)', border: '1px solid rgba(239,68,68,0.4)', color: '#f87171' }}
         >
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+          </svg>
           Couper webcam
         </button>
       </div>
@@ -97,8 +109,9 @@ const StudentCard = ({ participant, handRaised, onSelect, onCutWebcam, onExpandS
 )
 
 const EmptySlot = ({ index }: { index: number }) => (
-  <div className="relative bg-gray-900/40 border border-gray-800/50 border-dashed rounded-xl aspect-video flex items-center justify-center">
-    <span className="text-gray-700 text-xs">Élève {index + 1}</span>
+  <div className="relative border border-dashed rounded-xl aspect-video flex items-center justify-center"
+    style={{ backgroundColor: 'rgba(18,18,18,0.4)', borderColor: 'var(--ht-border)', color: 'var(--ht-text-dim)' }}>
+    <span className="text-xs">Élève {index + 1}</span>
   </div>
 )
 
