@@ -1,5 +1,6 @@
 // components/HouetorTeachLogo.tsx
-// HOUETOR TEACH brand logo — bee SVG + H.Teach wordmark
+// H.Teach logo — ellipse + geometric face + wordmark
+// Brand Kit HOUETOR 2026 — couleur signature Saphir #4F7EFF
 
 interface LogoProps {
   size?: 'sm' | 'md' | 'lg'
@@ -7,42 +8,96 @@ interface LogoProps {
 }
 
 export default function HouetorTeachLogo({ size = 'md', showText = true }: LogoProps) {
-  const sizes = { sm: 24, md: 32, lg: 48 }
-  const s = sizes[size]
+  // Échelles relatives à la taille de l'ellipse
+  const scales = { sm: 0.5, md: 0.75, lg: 1 }
+  const sc = scales[size]
+
+  // Dimensions base (depuis le SVG original 300×160, ellipse cx=75 cy=80)
+  const ellipseW = Math.round(132 * sc)  // rx=66 × 2
+  const ellipseH = Math.round(70 * sc)   // ry=35 × 2
+  const svgW = showText
+    ? Math.round(300 * sc)
+    : ellipseW + 8
+  const svgH = Math.round(160 * sc)
+
+  const cx = ellipseW / 2 + 4
+  const cy = svgH / 2
+
+  // Facteur d'échelle pour les éléments internes
+  const f = sc
 
   return (
-    <div className="flex items-center gap-2">
-      <svg width={s} height={s} viewBox="0 0 32 32" fill="none">
-        {/* Body */}
-        <ellipse cx="16" cy="18" rx="8" ry="10" fill="#E8714A" />
-        {/* Stripes */}
-        <ellipse cx="16" cy="15" rx="8" ry="3" fill="#1A1A1A" opacity="0.3" />
-        <ellipse cx="16" cy="20" rx="8" ry="3" fill="#1A1A1A" opacity="0.3" />
-        {/* Wings */}
-        <ellipse cx="8" cy="13" rx="6" ry="4" fill="#F5F0E8" opacity="0.7" transform="rotate(-20 8 13)" />
-        <ellipse cx="24" cy="13" rx="6" ry="4" fill="#F5F0E8" opacity="0.7" transform="rotate(20 24 13)" />
-        {/* Head */}
-        <circle cx="16" cy="9" r="4" fill="#E8714A" />
-        {/* Eyes */}
-        <circle cx="14.5" cy="8" r="1" fill="#1A1A1A" />
-        <circle cx="17.5" cy="8" r="1" fill="#1A1A1A" />
-        {/* Antennae */}
-        <path d="M14 6 Q11 2 9 1" stroke="#1A1A1A" strokeWidth="1.2" strokeLinecap="round" />
-        <path d="M18 6 Q21 2 23 1" stroke="#1A1A1A" strokeWidth="1.2" strokeLinecap="round" />
-        <circle cx="9" cy="1" r="1" fill="#E8714A" />
-        <circle cx="23" cy="1" r="1" fill="#E8714A" />
-      </svg>
+    <svg
+      width={svgW}
+      height={svgH}
+      viewBox={`0 0 ${svgW} ${svgH}`}
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      {/* Ellipse */}
+      <ellipse
+        cx={cx}
+        cy={cy}
+        rx={Math.round(66 * f)}
+        ry={Math.round(35 * f)}
+        stroke="#4F7EFF"
+        strokeWidth={Math.max(1.5, 3 * f)}
+        fill="none"
+      />
+
+      {/* Yeux carrés */}
+      <rect
+        x={cx - Math.round(27 * f)}
+        y={cy - Math.round(16 * f)}
+        width={Math.round(14 * f)}
+        height={Math.round(14 * f)}
+        rx={Math.round(3 * f)}
+        fill="#F0EDE6"
+      />
+      <rect
+        x={cx + Math.round(13 * f)}
+        y={cy - Math.round(16 * f)}
+        width={Math.round(14 * f)}
+        height={Math.round(14 * f)}
+        rx={Math.round(3 * f)}
+        fill="#F0EDE6"
+      />
+
+      {/* Bouche point */}
+      <circle
+        cx={cx}
+        cy={cy + Math.round(17 * f)}
+        r={Math.round(6 * f)}
+        fill="#4F7EFF"
+      />
+
+      {/* Wordmark — affiché seulement si showText */}
       {showText && (
-        <span
-          style={{
-            color: 'var(--ht-text)',
-            fontSize: size === 'sm' ? '14px' : size === 'md' ? '18px' : '24px',
-          }}
-          className="font-bold tracking-tight"
-        >
-          H.<span style={{ color: 'var(--ht-primary)' }}>Teach</span>
-        </span>
+        <>
+          <text
+            x={Math.round(158 * f) + 4}
+            y={Math.round(86 * f)}
+            fontFamily="'Space Grotesk', Helvetica, sans-serif"
+            fontWeight="700"
+            fontSize={Math.round(32 * f)}
+            letterSpacing="-1"
+            fill="#F0EDE6"
+          >
+            <tspan fill="#4F7EFF">H.</tspan>Teach
+          </text>
+          <text
+            x={Math.round(158 * f) + 4}
+            y={Math.round(104 * f)}
+            fontFamily="'Space Grotesk', Helvetica, sans-serif"
+            fontWeight="500"
+            fontSize={Math.round(11 * f)}
+            letterSpacing="3"
+            fill="#7A9E8E"
+          >
+            BY HOUETOR
+          </text>
+        </>
       )}
-    </div>
+    </svg>
   )
 }

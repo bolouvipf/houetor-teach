@@ -1,14 +1,36 @@
 @import "tailwindcss";
 
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=DM+Sans:wght@400;500&display=swap');
+
 :root {
-  --ht-primary: #E8714A;
-  --ht-primary-dark: #D4603A;
-  --ht-primary-light: #F08060;
-  --ht-bg: #1A1A1A;
-  --ht-bg-card: #242424;
-  --ht-bg-nav: #1E1E1E;
-  --ht-border: #333333;
-  --ht-text: #F5F0E8;
-  --ht-text-muted: #9A9080;
-  --ht-text-dim: #6A6060;
+  /* Fond */
+  --ht-bg:            #0D1F1A;
+  --ht-bg-card:       #1A3D2E;
+  --ht-bg-nav:        #1A3D2E;
+
+  /* Bordures */
+  --ht-border:        #2A4A3A;
+
+  /* Couleur signature H.Teach */
+  --ht-primary:       #4F7EFF;
+  --ht-primary-dark:  #3A6AEE;
+  --ht-primary-light: #6B93FF;
+
+  /* Texte */
+  --ht-text:          #F0EDE6;
+  --ht-text-muted:    #7A9E8E;
+  --ht-text-dim:      #4A6E5E;
+
+  /* Accent global HOUETOR */
+  --ht-jade:          #2ECC8A;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background-color: var(--ht-bg);
+  color: var(--ht-text);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Space Grotesk', sans-serif;
 }
