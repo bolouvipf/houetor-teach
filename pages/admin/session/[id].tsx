@@ -24,6 +24,7 @@ export default function LiveSessionPage() {
   const [error, setError] = useState<string | null>(null)
   const [selectedParticipantId, setSelectedParticipantId] = useState<string | null>(null)
   const [livekitConnected, setLivekitConnected] = useState(false)
+  const [micActive, setMicActive] = useState(false)
   const selectedParticipant = participants.find(p => p.id === selectedParticipantId) ?? null
   const realtimeChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null)
   const roomRef = useRef<Room | null>(null)
@@ -162,6 +163,16 @@ export default function LiveSessionPage() {
     setHandRaises(prev => prev.filter(h => h.participantId !== participantId))
   }
 
+  const toggleMic = async () => {
+    if (!roomRef.current) return
+    try {
+      await roomRef.current.localParticipant.setMicrophoneEnabled(!micActive)
+      setMicActive(!micActive)
+    } catch (err) {
+      console.error('[Mic Admin]', err)
+    }
+  }
+
   const handleCutWebcam = (participantId: string) => {
     console.log('TODO Phase 3 - Mute webcam for: ' + participantId)
   }
@@ -204,6 +215,21 @@ export default function LiveSessionPage() {
               <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: livekitConnected ? '#10b981' : 'var(--ht-border)' }} />
               {livekitConnected ? 'Vidéo active' : 'Vidéo hors ligne'}
             </span>
+            <button
+              onClick={toggleMic}
+              className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg transition-all"
+              style={{
+                backgroundColor: micActive ? 'rgba(232,113,74,0.15)' : 'transparent',
+                border: micActive ? '1px solid rgba(232,113,74,0.4)' : '1px solid var(--ht-border)',
+                color: micActive ? '#E8714A' : 'var(--ht-text-muted)'
+              }}
+            >
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                <rect x="5" y="1" width="6" height="9" rx="3" stroke="currentColor" strokeWidth="1.4"/>
+                <path d="M3 7c0 2.8 2.2 5 5 5s5-2.2 5-5M8 12v3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
+              </svg>
+              {micActive ? 'Micro ON' : 'Micro OFF'}
+            </button>
             <span className="text-xs" style={{ color: 'var(--ht-text-dim)' }}>{participants.length} / {session?.maxStudents ?? 10} élèves</span>
             {pendingHandRaises.length > 0 && (
               <span className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full" style={{ backgroundColor: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.2)', color: '#f59e0b' }}>

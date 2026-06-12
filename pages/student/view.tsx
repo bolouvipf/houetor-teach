@@ -25,6 +25,7 @@ export default function StudentViewPage() {
   const [handRaised, setHandRaised] = useState(false)
   const [screenActive, setScreenActive] = useState(false)
   const [webcamActive, setWebcamActive] = useState(false)
+  const [micActive, setMicActive] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [connected, setConnected] = useState(false)
@@ -192,6 +193,17 @@ export default function StudentViewPage() {
     }
   }
 
+  const toggleMic = async () => {
+    if (!roomRef.current) return
+    try {
+      await roomRef.current.localParticipant.setMicrophoneEnabled(!micActive)
+      await supabase.from('participants').update({ mic_active: !micActive }).eq('id', participant?.id)
+      setMicActive(!micActive)
+    } catch (err) {
+      console.error('[Mic]', err)
+    }
+  }
+
   if (loading) return (
     <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--ht-bg)' }}>
       <div className="flex items-center gap-3" style={{ color: 'var(--ht-text-muted)' }}>
@@ -294,6 +306,22 @@ export default function StudentViewPage() {
                 <path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
               </svg>
               {webcamActive ? 'Désactiver webcam' : 'Activer webcam'}
+            </button>
+
+            <button
+              onClick={toggleMic}
+              className="flex items-center gap-2.5 px-4 py-2.5 rounded-lg text-sm font-medium transition-all"
+              style={{
+                backgroundColor: micActive ? 'rgba(232,113,74,0.15)' : 'var(--ht-bg)',
+                border: micActive ? '1px solid rgba(232,113,74,0.4)' : '1px solid var(--ht-border)',
+                color: micActive ? '#E8714A' : 'var(--ht-text-muted)'
+              }}
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <rect x="5" y="1" width="6" height="9" rx="3" stroke="currentColor" strokeWidth="1.4"/>
+                <path d="M3 7c0 2.8 2.2 5 5 5s5-2.2 5-5M8 12v3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
+              </svg>
+              {micActive ? 'Couper le micro' : 'Activer le micro'}
             </button>
 
             <button
