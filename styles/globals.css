@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+:root {
+  --ht-primary: #E8714A;
+  --ht-primary-dark: #D4603A;
+  --ht-primary-light: #F08060;
+  --ht-bg: #1A1A1A;
+  --ht-bg-card: #242424;
+  --ht-bg-nav: #1E1E1E;
+  --ht-border: #333333;
+  --ht-text: #F5F0E8;
+  --ht-text-muted: #9A9080;
+  --ht-text-dim: #6A6060;
+}

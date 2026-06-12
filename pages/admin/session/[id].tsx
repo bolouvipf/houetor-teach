@@ -1,0 +1,277 @@
+import { useEffect, useRef, useState } from 'react'
+import { useRouter } from 'next/router'
+import Link from 'next/link'
+import { createClient } from '@supabase/supabase-js'
+import { Room, RoomEvent } from 'livekit-client'
+import { UserRole, Profile, Session, Participant, HandRaiseEvent } from '../../../types/interfaces'
+import StudentGrid from '../../../components/StudentGrid'
+import StudentView from '../../../components/StudentView'
+import WebcamView from '../../../components/WebcamView'
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+)
+
+export default function LiveSessionPage() {
+  const router = useRouter()
+  const { id: sessionId } = router.query
+  const [session, setSession] = useState<Session | null>(null)
+  const [participants, setParticipants] = useState<Participant[]>([])
+  const [handRaises, setHandRaises] = useState<HandRaiseEvent[]>([])
+  const [profile, setProfile] = useState<Profile | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [selectedParticipantId, setSelectedParticipantId] = useState<string | null>(null)
+  const [livekitConnected, setLivekitConnected] = useState(false)
+  const selectedParticipant = participants.find(p => p.id === selectedParticipantId) ?? null
+  const realtimeChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null)
+  const roomRef = useRef<Room | null>(null)
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      const { data: { session: authSession } } = await supabase.auth.getSession()
+      if (!authSession) { router.push('/auth/login'); return }
+      const { data: profileData } = await supabase.from('profiles').select('*').eq('id', authSession.user.id).single()
+      if (!profileData) { router.push('/auth/login'); return }
+      const role = profileData.role as UserRole
+      if (role !== UserRole.ADMIN && role !== UserRole.SUPER_ADMIN) { router.push('/student/view'); return }
+      setProfile({
+        id: profileData.id,
+        email: profileData.email,
+        fullName: profileData.full_name,
+        role: profileData.role,
+        avatarUrl: profileData.avatar_url,
+        createdAt: new Date(profileData.created_at)
+      })
+    }
+    checkAuth()
+  }, [router])
+
+  useEffect(() => {
+    if (!profile || !sessionId) return
+
+    const fetchSession = async () => {
+      setLoading(true)
+      const { data: sessionData, error: sessionError } = await supabase.from('sessions').select('*').eq('id', sessionId).single()
+      if (sessionError || !sessionData) { setError('Session introuvable.'); setLoading(false); return }
+      setSession({
+        id: sessionData.id,
+        title: sessionData.title,
+        createdBy: { id: sessionData.created_by } as Profile,
+        adminIds: sessionData.admin_ids ?? [],
+        status: sessionData.status,
+        maxStudents: sessionData.max_students,
+        createdAt: new Date(sessionData.created_at)
+      })
+      const { data: participantsData } = await supabase.from('participants').select('*').eq('session_id', sessionId)
+      setParticipants((participantsData ?? []).map((p: Record<string, unknown>) => ({
+        id: p.id as string,
+        sessionId: p.session_id as string,
+        userId: p.user_id as string,
+        role: p.role as UserRole,
+        handRaised: p.hand_raised as boolean,
+        screenActive: p.screen_active as boolean,
+        webcamActive: p.webcam_active as boolean,
+        joinedAt: new Date(p.joined_at as string)
+      })))
+      const { data: handRaisesData } = await supabase.from('hand_raise_events').select('*').eq('session_id', sessionId).eq('resolved_status', 'pending').order('timestamp', { ascending: false })
+      setHandRaises((handRaisesData ?? []).map((h: Record<string, unknown>) => ({
+        participantId: h.participant_id as string,
+        sessionId: h.session_id as string,
+        timestamp: new Date(h.timestamp as string),
+        resolvedStatus: h.resolved_status as 'resolved' | 'pending'
+      })))
+      setLoading(false)
+
+      // Connecter l'admin à LiveKit en tant qu'observateur
+      await connectAdminToLiveKit(profile.id, sessionId as string)
+    }
+
+    fetchSession()
+    subscribeToRealtime(sessionId as string)
+
+    return () => {
+      realtimeChannelRef.current?.unsubscribe()
+      roomRef.current?.disconnect()
+    }
+  }, [profile, sessionId])
+
+  const connectAdminToLiveKit = async (adminId: string, roomId: string) => {
+    try {
+      const response = await fetch('/api/livekit/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ roomId, participantIdentity: 'admin-' + adminId }),
+      })
+      if (!response.ok) throw new Error('Token LiveKit introuvable.')
+      const { token } = await response.json()
+      const room = new Room()
+      roomRef.current = room
+      room.on(RoomEvent.Connected, () => setLivekitConnected(true))
+      room.on(RoomEvent.Disconnected, () => setLivekitConnected(false))
+      await room.connect(process.env.NEXT_PUBLIC_LIVEKIT_URL!, token)
+    } catch (err) {
+      console.error('[LiveKit Admin]', err)
+      setError('Connexion LiveKit échouée — les flux vidéo ne seront pas visibles.')
+    }
+  }
+
+  const subscribeToRealtime = (sid: string) => {
+    const channel = supabase
+      .channel('session-' + sid)
+      .on('postgres_changes', {
+        event: 'UPDATE',
+        schema: 'public',
+        table: 'participants',
+        filter: 'session_id=eq.' + sid
+      }, (payload) => {
+        const updated = payload.new as Record<string, unknown>
+        setParticipants(prev => prev.map(p =>
+          p.id === updated.id
+            ? { ...p, handRaised: updated.hand_raised as boolean, screenActive: updated.screen_active as boolean, webcamActive: updated.webcam_active as boolean }
+            : p
+        ))
+      })
+      .on('postgres_changes', {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'hand_raise_events',
+        filter: 'session_id=eq.' + sid
+      }, (payload) => {
+        const h = payload.new as Record<string, unknown>
+        setHandRaises(prev => [{
+          participantId: h.participant_id as string,
+          sessionId: h.session_id as string,
+          timestamp: new Date(h.timestamp as string),
+          resolvedStatus: h.resolved_status as 'resolved' | 'pending'
+        }, ...prev])
+        setSelectedParticipantId(h.participant_id as string)
+      })
+      .subscribe()
+    realtimeChannelRef.current = channel
+  }
+
+  const resolveHandRaise = async (participantId: string) => {
+    await supabase
+      .from('hand_raise_events')
+      .update({ resolved_status: 'resolved' })
+      .eq('participant_id', participantId)
+      .eq('session_id', sessionId)
+      .eq('resolved_status', 'pending')
+    setHandRaises(prev => prev.filter(h => h.participantId !== participantId))
+  }
+
+  const handleCutWebcam = (participantId: string) => {
+    console.log('TODO Phase 3 - Mute webcam for: ' + participantId)
+  }
+
+  if (loading || !profile) return (
+    <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--ht-bg)' }}>
+      <div className="flex items-center gap-3" style={{ color: 'var(--ht-text-muted)' }}>
+        <svg className="animate-spin" width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <circle cx="10" cy="10" r="8" stroke="#E8714A" strokeWidth="2" strokeDasharray="25 20" />
+        </svg>
+        Chargement de la session...
+      </div>
+    </div>
+  )
+
+  const pendingHandRaises = handRaises.filter(h => h.resolvedStatus === 'pending')
+
+  return (
+    <div className="min-h-screen flex flex-col" style={{ backgroundColor: 'var(--ht-bg)', color: 'var(--ht-text)' }}>
+      <nav className="sticky top-0 z-40 backdrop-blur-sm" style={{ backgroundColor: 'var(--ht-bg-nav)', borderBottom: '1px solid var(--ht-border)' }}>
+        <div className="max-w-full px-6 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Link href="/admin/dashboard" style={{ color: 'var(--ht-text-muted)' }} className="hover:opacity-100 opacity-70 transition-opacity">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M11 4l-5 5 5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </Link>
+            <div className="w-px h-4" style={{ backgroundColor: 'var(--ht-border)' }} />
+            <div>
+              <p className="text-sm font-medium" style={{ color: 'var(--ht-text)' }}>{session?.title ?? '...'}</p>
+              <div className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />
+                <span className="text-xs text-emerald-400">Session en direct</span>
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center gap-4">
+            {/* Indicateur LiveKit */}
+            <span className="flex items-center gap-1.5 text-xs" style={{ color: livekitConnected ? '#10b981' : 'var(--ht-text-dim)' }}>
+              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: livekitConnected ? '#10b981' : 'var(--ht-border)' }} />
+              {livekitConnected ? 'Vidéo active' : 'Vidéo hors ligne'}
+            </span>
+            <span className="text-xs" style={{ color: 'var(--ht-text-dim)' }}>{participants.length} / {session?.maxStudents ?? 10} élèves</span>
+            {pendingHandRaises.length > 0 && (
+              <span className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full" style={{ backgroundColor: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.2)', color: '#f59e0b' }}>
+                ✋ {pendingHandRaises.length} main{pendingHandRaises.length > 1 ? 's' : ''} levée{pendingHandRaises.length > 1 ? 's' : ''}
+              </span>
+            )}
+          </div>
+        </div>
+      </nav>
+
+      {error && (
+        <div className="px-6 pt-4">
+          <div className="rounded-xl px-4 py-3" style={{ backgroundColor: 'rgba(232,113,74,0.1)', border: '1px solid rgba(232,113,74,0.2)' }}>
+            <p className="text-sm" style={{ color: '#E8714A' }}>{error}</p>
+          </div>
+        </div>
+      )}
+
+      <main className="flex-1 flex flex-col p-4 gap-4">
+        {selectedParticipant ? (
+          <div className="flex-1 flex flex-col gap-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-medium" style={{ color: 'var(--ht-text-muted)' }}>
+                Vue élève — {selectedParticipant.userId.slice(0, 8)}
+              </h2>
+              <div className="flex items-center gap-2">
+                {pendingHandRaises.some(h => h.participantId === selectedParticipant.id) && (
+                  <button
+                    onClick={() => resolveHandRaise(selectedParticipant.id)}
+                    className="text-xs px-3 py-1.5 rounded-lg transition-colors"
+                    style={{ backgroundColor: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.2)', color: '#f59e0b' }}
+                  >
+                    Résoudre la main levée
+                  </button>
+                )}
+                <button
+                  onClick={() => setSelectedParticipantId(null)}
+                  className="text-xs px-3 py-1.5 rounded-lg transition-colors"
+                  style={{ color: 'var(--ht-text-muted)', border: '1px solid var(--ht-border)' }}
+                >
+                  Vue mosaïque
+                </button>
+              </div>
+            </div>
+            {/* Split view — écran gauche, webcam droite */}
+            <div className="flex-1 grid grid-cols-2 gap-4">
+              <div className="rounded-xl overflow-hidden" style={{ backgroundColor: 'var(--ht-bg-card)', border: '1px solid var(--ht-border)', aspectRatio: '16/9' }}>
+                <StudentView participant={selectedParticipant} room={roomRef.current ?? undefined} />
+              </div>
+              <div className="rounded-xl overflow-hidden" style={{ backgroundColor: 'var(--ht-bg-card)', border: '1px solid var(--ht-border)', aspectRatio: '16/9' }}>
+                <WebcamView participantId={selectedParticipant.userId} room={roomRef.current ?? undefined} />
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="flex-1 flex flex-col gap-4">
+            <h2 className="text-sm font-medium" style={{ color: 'var(--ht-text-muted)' }}>
+              Vue mosaïque — cliquez sur un élève pour le split view
+            </h2>
+            <StudentGrid
+              participants={participants}
+              handRaises={handRaises}
+              cutWebcam={handleCutWebcam}
+              onSelectParticipant={setSelectedParticipantId}
+            />
+          </div>
+        )}
+      </main>
+    </div>
+  )
+}
