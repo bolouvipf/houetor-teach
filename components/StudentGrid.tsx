@@ -10,6 +10,7 @@ interface StudentGridProps {
   cutWebcam: (participantId: string) => void
   onSelectParticipant?: (participantId: string) => void
   room?: Room
+  profileNames?: Map<string, string>
 }
 
 interface StudentCardProps {
@@ -18,9 +19,10 @@ interface StudentCardProps {
   onSelect?: () => void
   onCutWebcam: () => void
   onExpandScreen?: () => void
+  displayName?: string
 }
 
-const StudentCard = ({ participant, handRaised, onSelect, onCutWebcam, onExpandScreen }: StudentCardProps) => (
+const StudentCard = ({ participant, handRaised, onSelect, onCutWebcam, onExpandScreen, displayName }: StudentCardProps) => (
   <div
     onClick={onSelect}
     className={[
@@ -69,8 +71,9 @@ const StudentCard = ({ participant, handRaised, onSelect, onCutWebcam, onExpandS
         <span className="text-xs">✋</span>
       </div>
     )}
-    <div className="absolute bottom-2 left-2 text-[10px] font-mono" style={{ color: 'var(--ht-text-muted)' }}>
-      {participant.userId.slice(0, 8)}
+    <div className="absolute bottom-2 left-2 text-[10px] font-medium px-1.5 py-0.5 rounded"
+      style={{ color: 'var(--ht-text-muted)', backgroundColor: 'rgba(26,26,26,0.7)' }}>
+      {displayName ?? participant.userId.slice(0, 8)}
     </div>
     <div className="absolute bottom-2 right-2">
       <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full block" />
@@ -115,7 +118,7 @@ const EmptySlot = ({ index }: { index: number }) => (
   </div>
 )
 
-export default function StudentGrid({ participants, handRaises, cutWebcam, onSelectParticipant, room }: StudentGridProps) {
+export default function StudentGrid({ participants, handRaises, cutWebcam, onSelectParticipant, room, profileNames }: StudentGridProps) {
   const [expandedParticipant, setExpandedParticipant] = useState<Participant | null>(null)
   const raisedIds = new Set(
     handRaises.filter(h => h.resolvedStatus === 'pending').map(h => h.participantId)
@@ -140,8 +143,8 @@ export default function StudentGrid({ participants, handRaises, cutWebcam, onSel
               style={{ background: 'linear-gradient(to bottom, rgba(26,26,26,0.9), transparent)' }}>
               <div className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />
-                <span className="text-xs font-mono" style={{ color: 'var(--ht-text-muted)' }}>
-                  {expandedParticipant.userId.slice(0, 8)}
+                <span className="text-xs font-medium" style={{ color: 'var(--ht-text-muted)' }}>
+                  {profileNames?.get(expandedParticipant.userId) ?? expandedParticipant.userId.slice(0, 8)}
                 </span>
                 {!expandedParticipant.screenActive && (
                   <span className="text-xs" style={{ color: 'var(--ht-text-dim)' }}>— Écran non partagé</span>
@@ -174,6 +177,7 @@ export default function StudentGrid({ participants, handRaises, cutWebcam, onSel
               onSelect={onSelectParticipant ? () => onSelectParticipant(participant.id) : undefined}
               onCutWebcam={() => cutWebcam(participant.id)}
               onExpandScreen={() => setExpandedParticipant(participant)}
+              displayName={profileNames?.get(participant.userId)}
             />
           )
         }

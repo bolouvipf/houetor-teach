@@ -25,6 +25,7 @@ export default function LiveSessionPage() {
   const [selectedParticipantId, setSelectedParticipantId] = useState<string | null>(null)
   const [livekitConnected, setLivekitConnected] = useState(false)
   const [micActive, setMicActive] = useState(false)
+  const [profileNames, setProfileNames] = useState<Map<string, string>>(new Map())
   const selectedParticipant = participants.find(p => p.id === selectedParticipantId) ?? null
   const realtimeChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null)
   const roomRef = useRef<Room | null>(null)
@@ -76,6 +77,20 @@ export default function LiveSessionPage() {
         webcamActive: p.webcam_active as boolean,
         joinedAt: new Date(p.joined_at as string)
       })))
+      const userIds = (participantsData ?? []).map((p: Record<string, unknown>) => p.user_id as string)
+      if (userIds.length > 0) {
+        const { data: profilesData } = await supabase
+          .from('profiles')
+          .select('id, full_name')
+          .in('id', userIds)
+        if (profilesData) {
+          const namesMap = new Map<string, string>()
+          profilesData.forEach((p: Record<string, unknown>) => {
+            namesMap.set(p.id as string, p.full_name as string)
+          })
+          setProfileNames(namesMap)
+        }
+      }
       const { data: handRaisesData } = await supabase.from('hand_raise_events').select('*').eq('session_id', sessionId).eq('resolved_status', 'pending').order('timestamp', { ascending: false })
       setHandRaises((handRaisesData ?? []).map((h: Record<string, unknown>) => ({
         participantId: h.participant_id as string,
@@ -133,6 +148,33 @@ export default function LiveSessionPage() {
             ? { ...p, handRaised: updated.hand_raised as boolean, screenActive: updated.screen_active as boolean, webcamActive: updated.webcam_active as boolean }
             : p
         ))
+      })
+      .on('postgres_changes', {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'participants',
+        filter: 'session_id=eq.' + sid
+      }, async (payload) => {
+        const p = payload.new as Record<string, unknown>
+        const userId = p.user_id as string
+        const { data: profileData } = await supabase
+          .from('profiles')
+          .select('id, full_name')
+          .eq('id', userId)
+          .single()
+        if (profileData) {
+          setProfileNames(prev => new Map(prev).set(userId, profileData.full_name))
+        }
+        setParticipants(prev => [...prev, {
+          id: p.id as string,
+          sessionId: p.session_id as string,
+          userId,
+          role: p.role as UserRole,
+          handRaised: p.hand_raised as boolean,
+          screenActive: p.screen_active as boolean,
+          webcamActive: p.webcam_active as boolean,
+          joinedAt: new Date(p.joined_at as string)
+        }])
       })
       .on('postgres_changes', {
         event: 'INSERT',
@@ -314,6 +356,7 @@ export default function LiveSessionPage() {
               cutWebcam={handleCutWebcam}
               onSelectParticipant={setSelectedParticipantId}
               room={roomRef.current ?? undefined}
+              profileNames={profileNames}
             />
           </div>
         )}
