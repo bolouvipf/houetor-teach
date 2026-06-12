@@ -294,6 +294,7 @@ export default function LiveSessionPage() {
               handRaises={handRaises}
               cutWebcam={handleCutWebcam}
               onSelectParticipant={setSelectedParticipantId}
+              room={roomRef.current ?? undefined}
             />
           </div>
         )}
