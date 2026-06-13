@@ -6,7 +6,7 @@ import { useRouter } from 'next/router'
 import Link from 'next/link'
 import { createClient } from '@supabase/supabase-js'
 import HouetorTeachLogo from '../../components/HouetorTeachLogo'
-import { UserRole } from '../../types/interfaces'
+
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -18,7 +18,6 @@ interface RegisterForm {
   email: string
   password: string
   confirmPassword: string
-  role: UserRole
 }
 
 export default function RegisterPage() {
@@ -29,7 +28,6 @@ export default function RegisterPage() {
     email: '',
     password: '',
     confirmPassword: '',
-    role: UserRole.STUDENT,
   })
 
   const [loading, setLoading] = useState(false)
@@ -59,7 +57,6 @@ export default function RegisterPage() {
         options: {
           data: {
             full_name: form.fullName.trim(),
-            role: form.role,
           },
         },
       })
@@ -169,47 +166,6 @@ export default function RegisterPage() {
                 />
               </div>
 
-              {/* Role selection */}
-              <div className="mb-4">
-                <label className="block text-sm font-medium mb-1.5" style={{ color: 'var(--ht-text)' }}>Rôle</label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleChange('role', UserRole.STUDENT)}
-                    className="flex items-center gap-2.5 px-4 py-2.5 rounded-lg border text-sm font-medium transition-all"
-                    style={{
-                      backgroundColor: form.role === UserRole.STUDENT
-                        ? 'color-mix(in srgb, var(--ht-primary) 15%, transparent)'
-                        : 'var(--ht-bg)',
-                      borderColor: form.role === UserRole.STUDENT ? 'var(--ht-primary)' : 'var(--ht-border)',
-                      color: form.role === UserRole.STUDENT ? 'var(--ht-primary-light)' : 'var(--ht-text-muted)',
-                    }}
-                  >
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                      <path d="M8 2L14 5.5V7C14 10.5 11.5 13.5 8 14.5C4.5 13.5 2 10.5 2 7V5.5L8 2Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
-                    </svg>
-                    Élève
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleChange('role', UserRole.ADMIN)}
-                    className="flex items-center gap-2.5 px-4 py-2.5 rounded-lg border text-sm font-medium transition-all"
-                    style={{
-                      backgroundColor: form.role === UserRole.ADMIN
-                        ? 'color-mix(in srgb, var(--ht-primary) 15%, transparent)'
-                        : 'var(--ht-bg)',
-                      borderColor: form.role === UserRole.ADMIN ? 'var(--ht-primary)' : 'var(--ht-border)',
-                      color: form.role === UserRole.ADMIN ? 'var(--ht-primary-light)' : 'var(--ht-text-muted)',
-                    }}
-                  >
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                      <circle cx="8" cy="5" r="3" stroke="currentColor" strokeWidth="1.4" />
-                      <path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-                    </svg>
-                    Enseignant
-                  </button>
-                </div>
-              </div>
 
               {/* Password */}
               <div className="mb-4">

@@ -40,11 +40,6 @@ export default function DashboardPage() {
 
       if (profileError || !profileData) { router.push('/auth/login'); return }
 
-      const role = profileData.role as UserRole
-      if (role !== UserRole.ADMIN && role !== UserRole.SUPER_ADMIN) {
-        router.push('/student/view'); return
-      }
-
       setProfile({
         id: profileData.id,
         email: profileData.email,

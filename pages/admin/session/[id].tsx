@@ -36,8 +36,6 @@ export default function LiveSessionPage() {
       if (!authSession) { router.push('/auth/login'); return }
       const { data: profileData } = await supabase.from('profiles').select('*').eq('id', authSession.user.id).single()
       if (!profileData) { router.push('/auth/login'); return }
-      const role = profileData.role as UserRole
-      if (role !== UserRole.ADMIN && role !== UserRole.SUPER_ADMIN) { router.push('/student/view'); return }
       setProfile({
         id: profileData.id,
         email: profileData.email,

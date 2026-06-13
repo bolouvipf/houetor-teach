@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/router'
 import Link from 'next/link'
 import { createClient } from '@supabase/supabase-js'
-import { UserRole, Profile, Session } from '../../types/interfaces'
+import { Profile, Session } from '../../types/interfaces'
 import Navbar from '../../components/Navbar'
 
 const supabase = createClient(
@@ -22,6 +22,7 @@ export default function SessionsPage() {
   const [creating, setCreating] = useState(false)
   const [newTitle, setNewTitle] = useState('')
   const [showForm, setShowForm] = useState(false)
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -32,11 +33,6 @@ export default function SessionsPage() {
         .from('profiles').select('*').eq('id', session.user.id).single()
 
       if (!profileData) { router.push('/auth/login'); return }
-
-      const role = profileData.role as UserRole
-      if (role !== UserRole.ADMIN && role !== UserRole.SUPER_ADMIN) {
-        router.push('/student/view'); return
-      }
 
       setProfile({
         id: profileData.id,
@@ -60,7 +56,7 @@ export default function SessionsPage() {
     const { data, error } = await supabase
       .from('sessions').select('*').order('created_at', { ascending: false })
 
-    if (error) { setError(error.message); setLoading(false); return }
+    if (error) { showToast(error.message, 'error'); setLoading(false); return }
 
     setSessions((data ?? []).map((s: Record<string, unknown>) => ({
       id: s.id as string,
@@ -84,9 +80,14 @@ export default function SessionsPage() {
       status: 'active',
       max_students: 10,
     })
-    if (error) { setError(error.message) }
+    if (error) { showToast(error.message, 'error') }
     else { setNewTitle(''); setShowForm(false); fetchSessions() }
     setCreating(false)
+  }
+
+  const showToast = (message: string, type: 'success' | 'error' = 'success') => {
+    setToast({ message, type })
+    setTimeout(() => setToast(null), 3000)
   }
 
   const closeSession = async (sessionId: string) => {
@@ -228,7 +229,7 @@ export default function SessionsPage() {
                       onClick={() => {
                         const link = window.location.origin + '/join/' + session.id
                         navigator.clipboard.writeText(link)
-                        alert('Lien copié !')
+                        showToast('Lien copié dans le presse-papier !')
                       }}
                       className="text-xs px-3 py-2 rounded-lg transition-colors"
                       style={{ color: 'var(--ht-text-muted)', border: '1px solid var(--ht-border)' }}
@@ -260,6 +261,28 @@ export default function SessionsPage() {
           </div>
         )}
       </main>
+      {toast && (
+        <div
+          className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl text-sm font-medium transition-all"
+          style={{
+            backgroundColor: toast.type === 'success' ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)',
+            border: toast.type === 'success' ? '1px solid rgba(16,185,129,0.3)' : '1px solid rgba(239,68,68,0.3)',
+            color: toast.type === 'success' ? '#10b981' : '#f87171',
+          }}
+        >
+          {toast.type === 'success' ? (
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M3 8l4 4 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          ) : (
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.5"/>
+              <path d="M8 5v4M8 11v.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+            </svg>
+          )}
+          {toast.message}
+        </div>
+      )}
     </div>
   )
 }
