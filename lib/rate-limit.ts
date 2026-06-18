@@ -4,6 +4,14 @@ const requests = new Map<string, { count: number; resetAt: number }>()
 
 const WINDOW_MS = 60_000
 const MAX_REQUESTS = 20
+const CLEANUP_INTERVAL = 300_000
+
+setInterval(() => {
+  const now = Date.now()
+  for (const [key, entry] of requests) {
+    if (now > entry.resetAt) requests.delete(key)
+  }
+}, CLEANUP_INTERVAL).unref()
 
 export function rateLimit(key: string, res: NextApiResponse): boolean {
   const now = Date.now()

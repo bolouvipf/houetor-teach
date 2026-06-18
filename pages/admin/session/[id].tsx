@@ -46,11 +46,14 @@ export default function LiveSessionPage() {
   useEffect(() => {
     if (!profile || !sessionId) return
 
-    const fetchSession = async () => {
-      setLoading(true)
-      const { data: sessionData, error: sessionError } = await supabase.from('sessions').select('*').eq('id', sessionId).single()
-      if (sessionError || !sessionData) { setError('Session introuvable.'); setLoading(false); return }
-      setSession({
+      const fetchSession = async () => {
+        setLoading(true)
+        const { data: sessionData, error: sessionError } = await supabase.from('sessions').select('*').eq('id', sessionId).single()
+        if (sessionError || !sessionData) { setError('Session introuvable.'); setLoading(false); return }
+        if (sessionData.created_by !== profile.id && !(sessionData.admin_ids as string[]).includes(profile.id)) {
+          setError("Vous n'êtes pas autorisé à accéder à cette session."); setLoading(false); return
+        }
+        setSession({
         id: sessionData.id,
         title: sessionData.title,
         createdBy: { id: sessionData.created_by } as Profile,
@@ -108,9 +111,10 @@ export default function LiveSessionPage() {
 
   const connectAdminToLiveKit = async (adminId: string, roomId: string) => {
     try {
+      const accessToken = (await supabase.auth.getSession()).data.session?.access_token
       const response = await fetch('/api/livekit/token', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
         body: JSON.stringify({ roomId, participantIdentity: 'admin-' + adminId }),
       })
       if (!response.ok) throw new Error('Token LiveKit introuvable.')

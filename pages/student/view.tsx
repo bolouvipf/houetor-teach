@@ -113,9 +113,10 @@ export default function StudentViewPage() {
 
   const connectToLiveKit = async (userId: string, roomId: string) => {
     try {
+      const accessToken = (await supabase.auth.getSession()).data.session?.access_token
       const response = await fetch('/api/livekit/token', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
         body: JSON.stringify({ roomId, participantIdentity: userId }),
       })
       if (!response.ok) throw new Error('Token LiveKit introuvable.')

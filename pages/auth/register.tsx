@@ -40,6 +40,8 @@ export default function RegisterPage() {
     if (!form.fullName.trim()) { setError('Veuillez entrer votre nom complet.'); return }
     if (!form.email.trim()) { setError('Veuillez entrer une adresse email.'); return }
     if (form.password.length < 8) { setError('Le mot de passe doit contenir au moins 8 caractères.'); return }
+    if (!/[A-Z]/.test(form.password)) { setError('Le mot de passe doit contenir au moins une majuscule.'); return }
+    if (!/[0-9]/.test(form.password)) { setError('Le mot de passe doit contenir au moins un chiffre.'); return }
     if (form.password !== form.confirmPassword) { setError('Les mots de passe ne correspondent pas.'); return }
 
     setLoading(true)
