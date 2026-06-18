@@ -208,10 +208,10 @@ export default function DashboardPage() {
           <div className="rounded-xl p-5" style={{ backgroundColor: 'var(--ht-bg-card)', border: '1px solid var(--ht-border)' }}>
             <div className="flex items-center justify-between mb-3">
               <p className="text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--ht-text-muted)' }}>Sessions actives</p>
-              <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'rgba(16,185,129,0.1)' }}>
+              <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'rgba(58,242,75,0.1)' }}>
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                  <circle cx="7" cy="7" r="3" fill="#10b981" />
-                  <circle cx="7" cy="7" r="6" stroke="#10b981" strokeWidth="1.2" opacity="0.3" />
+                  <circle cx="7" cy="7" r="3" fill="#3AF24B" />
+                  <circle cx="7" cy="7" r="6" stroke="#3AF24B" strokeWidth="1.2" opacity="0.3" />
                 </svg>
               </div>
             </div>
@@ -301,8 +301,8 @@ export default function DashboardPage() {
                       {session.title}
                     </h3>
                     <span className="shrink-0 flex items-center gap-1 text-xs px-2 py-0.5 rounded-full"
-                      style={{ backgroundColor: 'rgba(16,185,129,0.1)', color: '#10b981' }}>
-                      <span className="w-1 h-1 bg-emerald-400 rounded-full animate-pulse" />
+                      style={{ backgroundColor: 'rgba(58,242,75,0.1)', color: '#3AF24B' }}>
+                      <span className="w-1 h-1 bg-[#3AF24B] rounded-full animate-pulse" />
                       Live
                     </span>
                   </div>

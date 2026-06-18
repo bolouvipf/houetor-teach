@@ -3,13 +3,13 @@
 @import "tailwindcss";
 
 :root {
-  /* Fond */
-  --ht-bg:            #0D1F1A;
-  --ht-bg-card:       #1A3D2E;
-  --ht-bg-nav:        #1A3D2E;
+  /* Fond — variantes foncées de #3AF24B */
+  --ht-bg:            #0A1A0D;
+  --ht-bg-card:       #122B17;
+  --ht-bg-nav:        #122B17;
 
   /* Bordures */
-  --ht-border:        #2A4A3A;
+  --ht-border:        #1F4A26;
 
   /* Couleur signature H.Teach */
   --ht-primary:       #4F7EFF;
@@ -18,11 +18,11 @@
 
   /* Texte */
   --ht-text:          #F0EDE6;
-  --ht-text-muted:    #7A9E8E;
-  --ht-text-dim:      #4A6E5E;
+  --ht-text-muted:    #6BAF76;
+  --ht-text-dim:      #3D7A47;
 
-  /* Accent global HOUETOR */
-  --ht-jade:          #2ECC8A;
+  /* Accent global — vert signature */
+  --ht-jade:          #3AF24B;
 }
 
 body {

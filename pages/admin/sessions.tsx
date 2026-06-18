@@ -205,7 +205,7 @@ export default function SessionsPage() {
                   </h3>
                   <span className="shrink-0 text-xs px-2 py-0.5 rounded-full"
                     style={session.status === 'active'
-                      ? { backgroundColor: 'rgba(16,185,129,0.1)', color: '#10b981' }
+                      ? { backgroundColor: 'rgba(58,242,75,0.1)', color: '#3AF24B' }
                       : { backgroundColor: 'var(--ht-border)', color: 'var(--ht-text-dim)' }
                     }>
                     {session.status === 'active' ? '● Live' : 'Terminée'}
@@ -260,9 +260,9 @@ export default function SessionsPage() {
         <div
           className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl text-sm font-medium transition-all"
           style={{
-            backgroundColor: toast.type === 'success' ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)',
-            border: toast.type === 'success' ? '1px solid rgba(16,185,129,0.3)' : '1px solid rgba(239,68,68,0.3)',
-            color: toast.type === 'success' ? '#10b981' : '#f87171',
+            backgroundColor: toast.type === 'success' ? 'rgba(58,242,75,0.15)' : 'rgba(239,68,68,0.15)',
+            border: toast.type === 'success' ? '1px solid rgba(58,242,75,0.3)' : '1px solid rgba(239,68,68,0.3)',
+            color: toast.type === 'success' ? '#3AF24B' : '#f87171',
           }}
         >
           {toast.type === 'success' ? (

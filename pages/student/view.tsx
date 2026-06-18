@@ -232,8 +232,8 @@ export default function StudentViewPage() {
         <div className="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
           <HouetorTeachLogo size="sm" />
           <div className="flex items-center gap-3">
-            <span className="flex items-center gap-1.5 text-xs" style={{ color: connected ? '#10b981' : 'var(--ht-text-dim)' }}>
-              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: connected ? '#10b981' : '#555' }} />
+            <span className="flex items-center gap-1.5 text-xs" style={{ color: connected ? '#3AF24B' : 'var(--ht-text-dim)' }}>
+              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: connected ? '#3AF24B' : '#555' }} />
               {connected ? 'Connecté' : 'Hors ligne'}
             </span>
             <span className="text-xs" style={{ color: 'var(--ht-text-dim)' }}>{session?.title}</span>

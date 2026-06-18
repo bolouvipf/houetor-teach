@@ -76,7 +76,7 @@ const StudentCard = ({ participant, handRaised, onSelect, onCutWebcam, onExpandS
       {displayName ?? participant.userId.slice(0, 8)}
     </div>
     <div className="absolute bottom-2 right-2">
-      <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full block" />
+      <span className="w-1.5 h-1.5 bg-[#3AF24B] rounded-full block" />
     </div>
     {participant.webcamActive && (
       <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
@@ -142,7 +142,7 @@ export default function StudentGrid({ participants, handRaises, cutWebcam, onSel
             <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between px-4 py-3"
               style={{ background: 'linear-gradient(to bottom, rgba(26,26,26,0.9), transparent)' }}>
               <div className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />
+                <span className="w-1.5 h-1.5 bg-[#3AF24B] rounded-full animate-pulse" />
                 <span className="text-xs font-medium" style={{ color: 'var(--ht-text-muted)' }}>
                   {profileNames?.get(expandedParticipant.userId) ?? expandedParticipant.userId.slice(0, 8)}
                 </span>

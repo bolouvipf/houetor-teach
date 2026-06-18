@@ -231,7 +231,7 @@ export default function LandingPage() {
                     </div>
                   )}
                   <div className="absolute bottom-1 left-1 flex items-center gap-0.5">
-                    <span className="w-1 h-1 bg-emerald-400 rounded-full animate-pulse" />
+                    <span className="w-1 h-1 bg-[#3AF24B] rounded-full animate-pulse" />
                   </div>
                   <p className="relative text-[8px] font-medium" style={{ color: 'var(--ht-text-dim)' }}>
                     Élève {i + 1}
@@ -247,7 +247,7 @@ export default function LandingPage() {
             >
               <div className="flex items-center gap-3 text-xs" style={{ color: 'var(--ht-text-dim)' }}>
                 <span className="flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full" />
+                  <span className="w-1.5 h-1.5 bg-[#3AF24B] rounded-full" />
                   10 connectés
                 </span>
                 <span>2 mains levées</span>

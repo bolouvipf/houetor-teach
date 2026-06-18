@@ -262,15 +262,15 @@ export default function LiveSessionPage() {
             <div>
               <p className="text-sm font-medium" style={{ color: 'var(--ht-text)' }}>{session?.title ?? '...'}</p>
               <div className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />
-                <span className="text-xs text-emerald-400">Session en direct</span>
+                <span className="w-1.5 h-1.5 bg-[#3AF24B] rounded-full animate-pulse" />
+                <span className="text-xs text-[#3AF24B]">Session en direct</span>
               </div>
             </div>
           </div>
           <div className="flex items-center gap-4">
             {/* Indicateur LiveKit */}
-            <span className="flex items-center gap-1.5 text-xs" style={{ color: livekitConnected ? '#10b981' : 'var(--ht-text-dim)' }}>
-              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: livekitConnected ? '#10b981' : 'var(--ht-border)' }} />
+            <span className="flex items-center gap-1.5 text-xs" style={{ color: livekitConnected ? '#3AF24B' : 'var(--ht-text-dim)' }}>
+              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: livekitConnected ? '#3AF24B' : 'var(--ht-border)' }} />
               {livekitConnected ? 'Vidéo active' : 'Vidéo hors ligne'}
             </span>
             <button

@@ -100,10 +100,10 @@ export default function RegisterPage() {
             <div className="text-center py-4">
               <div
                 className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4"
-                style={{ backgroundColor: 'color-mix(in srgb, #10b981 10%, transparent)' }}
+                style={{ backgroundColor: 'color-mix(in srgb, #3AF24B 10%, transparent)' }}
               >
                 <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-                  <path d="M6 14l6 6 10-10" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M6 14l6 6 10-10" stroke="#3AF24B" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </div>
               <h2 className="text-white font-semibold text-lg mb-1">Compte créé !</h2>
