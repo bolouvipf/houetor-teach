@@ -1,10 +1,5 @@
-import { createClient } from '@supabase/supabase-js'
+import { supabase } from './client'
 import { UserRole, Profile } from '../../types/interfaces'
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-)
 
 export async function getProfile(userId: string): Promise<Profile | null> {
   const { data, error } = await supabase

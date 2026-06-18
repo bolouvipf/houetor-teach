@@ -5,15 +5,10 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/router'
 import Link from 'next/link'
-import { createClient } from '@supabase/supabase-js'
+import { supabase } from '../../lib/supabase/client'
 import { UserRole, Profile, Session, Participant, HandRaiseEvent } from '../../types/interfaces'
 import StudentGrid from '../../components/StudentGrid'
 import Navbar from '../../components/Navbar'
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-)
 
 interface SessionWithStats extends Session {
   participantCount: number

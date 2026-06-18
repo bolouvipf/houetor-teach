@@ -1,17 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/router'
 import Link from 'next/link'
-import { createClient } from '@supabase/supabase-js'
+import { supabase } from '../../../lib/supabase/client'
 import { Room, RoomEvent } from 'livekit-client'
 import { UserRole, Profile, Session, Participant, HandRaiseEvent } from '../../../types/interfaces'
 import StudentGrid from '../../../components/StudentGrid'
 import StudentView from '../../../components/StudentView'
 import WebcamView from '../../../components/WebcamView'
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-)
 
 export default function LiveSessionPage() {
   const router = useRouter()

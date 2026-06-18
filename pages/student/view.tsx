@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/router'
-import { createClient } from '@supabase/supabase-js'
+import { supabase } from '../../lib/supabase/client'
 import {
   Room,
   RoomEvent,
@@ -10,11 +10,6 @@ import {
 } from 'livekit-client'
 import { Participant, HandRaiseEvent, Session, UserRole, Profile } from '../../types/interfaces'
 import HouetorTeachLogo from '../../components/HouetorTeachLogo'
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-)
 
 export default function StudentViewPage() {
   const router = useRouter()
@@ -34,6 +29,7 @@ export default function StudentViewPage() {
   const screenVideoRef = useRef<HTMLVideoElement>(null)
   const webcamVideoRef = useRef<HTMLVideoElement>(null)
   const screenTrackRef = useRef<LocalVideoTrack | null>(null)
+  const heartbeatRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   useEffect(() => {
     if (!sessionId) return
@@ -94,11 +90,25 @@ export default function StudentViewPage() {
       setWebcamActive(mapped.webcamActive)
 
       await connectToLiveKit(authSession.user.id, sessionId as string)
+      heartbeatRef.current = setInterval(async () => {
+        try {
+          const token = (await supabase.auth.getSession()).data.session?.access_token
+          if (!token || !mapped) return
+          await fetch('/api/livekit/heartbeat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ participantId: mapped.id }),
+          })
+        } catch { /* ignore */ }
+      }, 30_000)
       setLoading(false)
     }
 
     init()
-    return () => { roomRef.current?.disconnect() }
+    return () => {
+      roomRef.current?.disconnect()
+      if (heartbeatRef.current) clearInterval(heartbeatRef.current)
+    }
   }, [sessionId, router])
 
   const connectToLiveKit = async (userId: string, roomId: string) => {

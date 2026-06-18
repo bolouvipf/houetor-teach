@@ -1,14 +1,9 @@
 // pages/join/[sessionId].tsx
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/router'
-import { createClient } from '@supabase/supabase-js'
+import { supabase } from '../../lib/supabase/client'
 import { UserRole } from '../../types/interfaces'
 import HouetorTeachLogo from '../../components/HouetorTeachLogo'
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-)
 
 export default function JoinPage() {
   const router = useRouter()

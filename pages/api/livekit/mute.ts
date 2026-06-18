@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { RoomServiceClient } from 'livekit-server-sdk'
+import { rateLimit } from '../../../lib/rate-limit'
 
 interface MuteResponse { success: boolean }
 interface ErrorResponse { error: string }
@@ -9,6 +10,8 @@ export default async function handler(
   res: NextApiResponse<MuteResponse | ErrorResponse>
 ) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
+  const ip = req.headers['x-forwarded-for'] as string | undefined ?? req.socket.remoteAddress ?? 'unknown'
+  if (!rateLimit('mute-' + ip, res)) return
 
   const { roomId, participantIdentity, muted } = req.body
   if (!roomId || !participantIdentity) return res.status(400).json({ error: 'roomId and participantIdentity are required' })

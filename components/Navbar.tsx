@@ -1,13 +1,8 @@
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { createClient } from '@supabase/supabase-js'
+import { supabase } from '../lib/supabase/client'
 import HouetorTeachLogo from './HouetorTeachLogo'
 import { Profile } from '../types/interfaces'
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-)
 
 interface NavbarProps {
   profile?: Profile | null

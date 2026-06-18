@@ -1,14 +1,9 @@
 import { useState } from 'react'
 import { useRouter } from 'next/router'
 import Link from 'next/link'
-import { createClient } from '@supabase/supabase-js'
+import { supabase } from '../../lib/supabase/client'
 import { UserRole } from '../../types/interfaces'
 import HouetorTeachLogo from '../../components/HouetorTeachLogo'
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-)
 
 export default function LoginPage() {
   const router = useRouter()
@@ -25,9 +20,9 @@ export default function LoginPage() {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) { setError('Email ou mot de passe incorrect.'); setLoading(false); return }
 
-    const role = data.user?.user_metadata?.role as UserRole
+    const role = (data.user?.user_metadata?.role as UserRole) ?? 'student'
     if (role === UserRole.STUDENT) {
-      router.push('/student/view')
+      router.push('/admin/sessions')
     } else {
       router.push('/admin/dashboard')
     }
@@ -103,6 +98,11 @@ export default function LoginPage() {
               />
             </div>
 
+            <div className="flex justify-end">
+              <Link href="/auth/forgot-password" className="text-xs transition-colors" style={{ color: 'var(--ht-text-dim)' }}>
+                Mot de passe oublié ?
+              </Link>
+            </div>
             <button
               type="submit"
               disabled={loading}
