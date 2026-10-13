@@ -63,9 +63,20 @@ export default function JoinPage() {
         .from('participants')
         .select('*', { count: 'exact', head: true })
         .eq('session_id', sessionId)
+        .neq('user_id', authSession.user.id)
 
       if (count !== null && count >= sessionData.max_students) {
         setErrorMsg("Cette session est complète — le nombre maximum d'élèves est atteint.")
+        setStatus('error')
+        return
+      }
+
+      // 4b. Limite gratuite : 3 élèves max si session non payée
+      if (count !== null && count >= 3 && !sessionData.paid) {
+        setErrorMsg(
+          "Cette session a atteint la limite gratuite de 3 élèves. " +
+          "Demandez à l'enseignant de débloquer la session (300 FCFA) depuis son tableau de bord."
+        )
         setStatus('error')
         return
       }

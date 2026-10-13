@@ -60,6 +60,7 @@ export default function SessionsPage() {
       adminIds: (s.admin_ids as string[]) ?? [],
       status: s.status as 'active' | 'completed',
       maxStudents: s.max_students as number,
+      paid: s.paid as boolean,
       createdAt: new Date(s.created_at as string),
     })))
     setLoading(false)
@@ -203,13 +204,24 @@ export default function SessionsPage() {
                   <h3 className="text-sm font-medium leading-tight pr-2" style={{ color: 'var(--ht-text)' }}>
                     {session.title}
                   </h3>
-                  <span className="shrink-0 text-xs px-2 py-0.5 rounded-full"
-                    style={session.status === 'active'
-                      ? { backgroundColor: 'rgba(58,242,75,0.1)', color: '#3AF24B' }
-                      : { backgroundColor: 'var(--ht-border)', color: 'var(--ht-text-dim)' }
-                    }>
-                    {session.status === 'active' ? '● Live' : 'Terminée'}
-                  </span>
+                  <div className="shrink-0 flex items-center gap-1.5">
+                    <span className="text-xs px-2 py-0.5 rounded-full"
+                      style={session.status === 'active'
+                        ? { backgroundColor: 'rgba(58,242,75,0.1)', color: '#3AF24B' }
+                        : { backgroundColor: 'var(--ht-border)', color: 'var(--ht-text-dim)' }
+                      }>
+                      {session.status === 'active' ? '● Live' : 'Terminée'}
+                    </span>
+                    {session.status === 'active' && (
+                      <span className="text-xs px-2 py-0.5 rounded-full"
+                        style={session.paid
+                          ? { backgroundColor: 'rgba(58,242,75,0.1)', color: '#3AF24B' }
+                          : { backgroundColor: 'rgba(245,158,11,0.1)', color: '#f59e0b' }
+                        }>
+                        {session.paid ? 'Débloqué' : '3/10'}
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 <p className="text-xs mb-4" style={{ color: 'var(--ht-text-dim)' }}>
@@ -231,6 +243,15 @@ export default function SessionsPage() {
                     >
                       Lien
                     </button>
+                  )}
+                  {session.status === 'active' && !session.paid && (
+                    <Link
+                      href={`/admin/payment/${session.id}`}
+                      className="text-xs px-3 py-2 rounded-lg transition-colors text-center"
+                      style={{ backgroundColor: 'rgba(245,158,11,0.15)', color: '#f59e0b', border: '1px solid rgba(245,158,11,0.3)' }}
+                    >
+                      Débloquer 300 FCFA
+                    </Link>
                   )}
                   {session.status === 'active' && (
                     <Link

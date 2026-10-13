@@ -184,7 +184,7 @@ export default function LandingPage() {
           </div>
 
           <p className="text-sm mt-6" style={{ color: 'var(--ht-text-dim)' }}>
-            Zéro carte de crédit · Gratuit jusqu&apos;à 3 élèves
+            3 élèves gratuits · Débloquez jusqu&apos;à 10 pour 300 FCFA par session
           </p>
         </div>
       </section>
@@ -370,7 +370,7 @@ export default function LandingPage() {
           >
             <h2 className="text-3xl font-bold text-white mb-3">Prêt à essayer ?</h2>
             <p className="mb-8" style={{ color: 'var(--ht-text-muted)' }}>
-              Gratuit jusqu&apos;à 3 élèves. Pas de carte de crédit.
+              3 élèves gratuits. Débloquez jusqu&apos;à 10 pour 300 FCFA par session.
             </p>
             <Link
               href="/auth/register"

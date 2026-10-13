@@ -22,6 +22,7 @@ export interface Session {
   adminIds: string[]
   status: 'active' | 'completed'
   maxStudents: number
+  paid: boolean
   createdAt: Date
 }
 

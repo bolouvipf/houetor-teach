@@ -60,6 +60,7 @@ export default function LiveSessionPage() {
         adminIds: sessionData.admin_ids ?? [],
         status: sessionData.status,
         maxStudents: sessionData.max_students,
+        paid: sessionData.paid,
         createdAt: new Date(sessionData.created_at)
       })
       const { data: participantsData } = await supabase.from('participants').select('*').eq('session_id', sessionId)
@@ -289,6 +290,18 @@ export default function LiveSessionPage() {
               {micActive ? 'Micro ON' : 'Micro OFF'}
             </button>
             <span className="text-xs" style={{ color: 'var(--ht-text-dim)' }}>{participants.length} / {session?.maxStudents ?? 10} élèves</span>
+            {session && !session.paid && (
+              <Link href={`/admin/payment/${session.id}`}
+                className="text-xs px-2.5 py-1 rounded-lg font-medium"
+                style={{ backgroundColor: 'rgba(245,158,11,0.15)', color: '#f59e0b', border: '1px solid rgba(245,158,11,0.3)' }}>
+                Débloquer 300 FCFA
+              </Link>
+            )}
+            {session && session.paid && (
+              <span className="text-xs px-2.5 py-1 rounded-full" style={{ backgroundColor: 'rgba(58,242,75,0.1)', color: '#3AF24B' }}>
+                Session débloquée
+              </span>
+            )}
             {pendingHandRaises.length > 0 && (
               <span className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full" style={{ backgroundColor: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.2)', color: '#f59e0b' }}>
                 ✋ {pendingHandRaises.length} main{pendingHandRaises.length > 1 ? 's' : ''} levée{pendingHandRaises.length > 1 ? 's' : ''}

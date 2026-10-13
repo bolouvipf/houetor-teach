@@ -59,6 +59,7 @@ export default function StudentViewPage() {
         adminIds: sessionData.admin_ids ?? [],
         status: sessionData.status,
         maxStudents: sessionData.max_students,
+        paid: sessionData.paid,
         createdAt: new Date(sessionData.created_at),
       })
 

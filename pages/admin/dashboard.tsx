@@ -117,6 +117,7 @@ export default function DashboardPage() {
               adminIds: (s.admin_ids as string[]) ?? [],
               status: s.status as 'active' | 'completed',
               maxStudents: s.max_students as number,
+              paid: s.paid as boolean,
               createdAt: new Date(s.created_at as string),
               participantCount: sessionParticipants.length,
               pendingHandRaises,
