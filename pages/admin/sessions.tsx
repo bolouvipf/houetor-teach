@@ -1,5 +1,5 @@
 // pages/admin/sessions.tsx
-// Session management — create, list, close sessions
+// H.Teach — Sessions VOID NEON
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/router'
@@ -23,39 +23,24 @@ export default function SessionsPage() {
     const checkAuth = async () => {
       const { data: { session } } = await supabase.auth.getSession()
       if (!session) { router.push('/auth/login'); return }
-
-      const { data: profileData } = await supabase
-        .from('profiles').select('*').eq('id', session.user.id).single()
-
+      const { data: profileData } = await supabase.from('profiles').select('*').eq('id', session.user.id).single()
       if (!profileData) { router.push('/auth/login'); return }
-
       setProfile({
-        id: profileData.id,
-        email: profileData.email,
-        fullName: profileData.full_name,
-        role: profileData.role,
-        avatarUrl: profileData.avatar_url,
-        createdAt: new Date(profileData.created_at),
+        id: profileData.id, email: profileData.email, fullName: profileData.full_name,
+        role: profileData.role, avatarUrl: profileData.avatar_url, createdAt: new Date(profileData.created_at),
       })
     }
     checkAuth()
   }, [router])
 
-  useEffect(() => {
-    if (!profile) return
-    fetchSessions()
-  }, [profile])
+  useEffect(() => { if (!profile) return; fetchSessions() }, [profile])
 
   const fetchSessions = async () => {
     setLoading(true)
-    const { data, error } = await supabase
-      .from('sessions').select('*').order('created_at', { ascending: false })
-
+    const { data, error } = await supabase.from('sessions').select('*').order('created_at', { ascending: false })
     if (error) { showToast(error.message, 'error'); setLoading(false); return }
-
     setSessions((data ?? []).map((s: Record<string, unknown>) => ({
-      id: s.id as string,
-      title: s.title as string,
+      id: s.id as string, title: s.title as string,
       createdBy: { id: s.created_by } as Profile,
       adminIds: (s.admin_ids as string[]) ?? [],
       status: s.status as 'active' | 'completed',
@@ -70,11 +55,8 @@ export default function SessionsPage() {
     if (!newTitle.trim() || !profile) return
     setCreating(true)
     const { error } = await supabase.from('sessions').insert({
-      title: newTitle.trim(),
-      created_by: profile.id,
-      admin_ids: [profile.id],
-      status: 'active',
-      max_students: 10,
+      title: newTitle.trim(), created_by: profile.id, admin_ids: [profile.id],
+      status: 'active', max_students: 10,
     })
     if (error) { showToast(error.message, 'error') }
     else { setNewTitle(''); setShowForm(false); fetchSessions() }
@@ -82,8 +64,7 @@ export default function SessionsPage() {
   }
 
   const showToast = (message: string, type: 'success' | 'error' = 'success') => {
-    setToast({ message, type })
-    setTimeout(() => setToast(null), 3000)
+    setToast({ message, type }); setTimeout(() => setToast(null), 3000)
   }
 
   const closeSession = async (sessionId: string) => {
@@ -92,82 +73,46 @@ export default function SessionsPage() {
   }
 
   if (!profile) return (
-    <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--ht-bg)' }}>
-      <div className="flex items-center gap-3" style={{ color: 'var(--ht-text-muted)' }}>
-        <svg className="animate-spin" width="20" height="20" viewBox="0 0 20 20" fill="none">
-          <circle cx="10" cy="10" r="8" stroke="#E8714A" strokeWidth="2" strokeDasharray="25 20" />
-        </svg>
-        Chargement...
-      </div>
+    <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: '#020205' }}>
+      <div className="void-loader" />
     </div>
   )
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: 'var(--ht-bg)', color: 'var(--ht-text)' }}>
+    <div className="min-h-screen" style={{ backgroundColor: '#020205', color: '#ffffff' }}>
       <Navbar profile={profile} currentPage="sessions" />
 
-      <main className="max-w-7xl mx-auto px-6 py-8">
-        <div className="flex items-center justify-between mb-8">
+      <main className="max-w-7xl mx-auto px-6 py-10">
+        <div className="flex items-center justify-between mb-10">
           <div>
-            <h1 className="text-2xl font-bold" style={{ color: 'var(--ht-text)' }}>Sessions</h1>
-            <p className="text-sm mt-0.5" style={{ color: 'var(--ht-text-muted)' }}>
-              Gérez vos sessions d&apos;enseignement
-            </p>
+            <h1 className="text-2xl font-black uppercase tracking-tight void-neon-text mb-1">Sessions</h1>
+            <p className="text-sm void-text-muted">Gère tes sessions d’enseignement.</p>
           </div>
-          <button
-            onClick={() => setShowForm(true)}
-            className="text-sm font-medium px-4 py-2 rounded-lg transition-colors flex items-center gap-2"
-            style={{ backgroundColor: 'var(--ht-primary)', color: '#fff' }}
-            onMouseEnter={e => (e.currentTarget.style.backgroundColor = 'var(--ht-primary-dark)')}
-            onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'var(--ht-primary)')}
-          >
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-              <path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
+          <button onClick={() => setShowForm(true)} className="void-btn text-sm px-6 py-3">
             Nouvelle session
           </button>
         </div>
 
         {error && (
-          <div className="rounded-xl px-4 py-3 mb-6"
-            style={{ backgroundColor: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.2)' }}>
-            <p className="text-sm" style={{ color: '#f87171' }}>{error}</p>
+          <div className="rounded-lg px-4 py-3 mb-8 border border-red-500/30 bg-red-500/10 text-red-400 text-sm">
+            {error}
           </div>
         )}
 
         {showForm && (
-          <div className="rounded-xl p-6 mb-6"
-            style={{ backgroundColor: 'var(--ht-bg-card)', border: '1px solid rgba(232,113,74,0.3)' }}>
-            <h2 className="text-sm font-medium mb-4" style={{ color: 'var(--ht-text)' }}>
-              Créer une nouvelle session
-            </h2>
-            <div className="flex gap-3">
+          <div className="void-card p-8 mb-10 border-[#00f3ff]/30">
+            <h2 className="text-sm font-black uppercase mb-6 tracking-widest void-text-cyan">Nouvelle session</h2>
+            <div className="flex gap-4">
               <input
-                type="text"
-                placeholder="Titre de la session ex: Maths - Chapitre 3"
-                value={newTitle}
+                type="text" placeholder="Titre de la session" value={newTitle}
                 onChange={e => setNewTitle(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && createSession()}
-                className="flex-1 text-sm rounded-lg px-4 py-2.5 focus:outline-none transition-colors"
-                style={{
-                  backgroundColor: 'var(--ht-bg)',
-                  border: '1px solid var(--ht-border)',
-                  color: 'var(--ht-text)',
-                }}
+                className="flex-1 void-input text-sm"
               />
-              <button
-                onClick={createSession}
-                disabled={creating || !newTitle.trim()}
-                className="text-sm font-medium px-5 py-2.5 rounded-lg transition-colors disabled:opacity-50"
-                style={{ backgroundColor: 'var(--ht-primary)', color: '#fff' }}
-              >
-                {creating ? 'Création...' : 'Créer'}
+              <button onClick={createSession} disabled={creating || !newTitle.trim()} className="void-btn text-sm px-6 disabled:opacity-30 disabled:cursor-not-allowed">
+                {creating ? 'Création…' : 'Créer'}
               </button>
-              <button
-                onClick={() => { setShowForm(false); setNewTitle('') }}
-                className="text-sm px-4 py-2.5 rounded-lg transition-colors"
-                style={{ color: 'var(--ht-text-muted)', border: '1px solid var(--ht-border)' }}
-              >
+              <button onClick={() => { setShowForm(false); setNewTitle('') }} className="void-btn-ghost text-sm px-6 py-3">
                 Annuler
               </button>
             </div>
@@ -175,99 +120,70 @@ export default function SessionsPage() {
         )}
 
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[1, 2, 3].map(i => (
-              <div key={i} className="rounded-xl p-5 animate-pulse"
-                style={{ backgroundColor: 'var(--ht-bg-card)', border: '1px solid var(--ht-border)' }}>
-                <div className="h-4 rounded w-2/3 mb-3" style={{ backgroundColor: 'var(--ht-border)' }} />
-                <div className="h-3 rounded w-1/3" style={{ backgroundColor: 'var(--ht-border)' }} />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1,2,3].map(i => (
+              <div key={i} className="void-card p-6 animate-pulse">
+                <div className="h-4 w-3/4 bg-[#00f3ff]/10 mb-3 rounded" />
+                <div className="h-3 w-1/3 bg-[#00f3ff]/10 rounded" />
               </div>
             ))}
           </div>
         ) : sessions.length === 0 ? (
-          <div className="rounded-xl p-16 text-center"
-            style={{ backgroundColor: 'var(--ht-bg-card)', border: '1px dashed var(--ht-border)' }}>
-            <p className="text-sm mb-3" style={{ color: 'var(--ht-text-muted)' }}>
-              Aucune session pour le moment.
-            </p>
-            <button onClick={() => setShowForm(true)} className="text-sm transition-colors"
-              style={{ color: 'var(--ht-primary)' }}>
-              Créer votre première session →
-            </button>
+          <div className="void-card p-20 text-center border-style-dashed border-[#00f3ff]/30">
+            <p className="void-text-muted">Aucune session pour le moment.</p>
+            <button onClick={() => setShowForm(true)} className="void-text-cyan hover:text-white mt-4 inline-block">Créer ta première session →</button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {sessions.map(session => (
-              <div key={session.id} className="rounded-xl p-5 transition-colors"
-                style={{ backgroundColor: 'var(--ht-bg-card)', border: '1px solid var(--ht-border)' }}>
-                <div className="flex items-start justify-between mb-3">
-                  <h3 className="text-sm font-medium leading-tight pr-2" style={{ color: 'var(--ht-text)' }}>
-                    {session.title}
-                  </h3>
-                  <div className="shrink-0 flex items-center gap-1.5">
-                    <span className="text-xs px-2 py-0.5 rounded-full"
+              <div key={session.id} className="void-card p-6 group hover:border-cyan-500/50 transition-colors">
+                <div className="flex items-start justify-between mb-4">
+                  <h3 className="text-base font-black uppercase tracking-tight">{session.title}</h3>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] px-2 py-1 rounded"
                       style={session.status === 'active'
-                        ? { backgroundColor: 'rgba(58,242,75,0.1)', color: '#3AF24B' }
-                        : { backgroundColor: 'var(--ht-border)', color: 'var(--ht-text-dim)' }
-                      }>
+                        ? { backgroundColor: 'rgba(0,243,255,0.1)', color: '#00f3ff', border: '1px solid rgba(0,243,255,0.3)' }
+                        : { backgroundColor: 'rgba(138,138,154,0.1)', color: 'rgba(138,138,154,0.6)', border: '1px solid rgba(138,138,154,0.3)' }}
+                    >
                       {session.status === 'active' ? '● Live' : 'Terminée'}
                     </span>
                     {session.status === 'active' && (
-                      <span className="text-xs px-2 py-0.5 rounded-full"
+                      <span className="text-[10px] px-2 py-1 rounded"
                         style={session.paid
-                          ? { backgroundColor: 'rgba(58,242,75,0.1)', color: '#3AF24B' }
-                          : { backgroundColor: 'rgba(245,158,11,0.1)', color: '#f59e0b' }
-                        }>
+                          ? { backgroundColor: 'rgba(0,243,255,0.1)', color: '#00f3ff', border: '1px solid rgba(0,243,255,0.3)' }
+                          : { backgroundColor: 'rgba(249,255,0,0.1)', color: '#f9ff00', border: '1px solid rgba(249,255,0,0.3)' }}
+                      >
                         {session.paid ? 'Débloqué' : '3/10'}
                       </span>
                     )}
                   </div>
                 </div>
-
-                <p className="text-xs mb-4" style={{ color: 'var(--ht-text-dim)' }}>
-                  {new Date(session.createdAt).toLocaleDateString('fr-FR', {
-                    day: 'numeric', month: 'long', year: 'numeric'
-                  })}
+                <p className="text-xs mb-6 void-text-dim">
+                  {new Date(session.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
                 </p>
-
-                <div className="flex gap-2">
+                <div className="flex gap-3">
                   {session.status === 'active' && (
                     <button
-                      onClick={() => {
-                        const link = window.location.origin + '/join/' + session.id
-                        navigator.clipboard.writeText(link)
-                        showToast('Lien copié dans le presse-papier !')
-                      }}
-                      className="text-xs px-3 py-2 rounded-lg transition-colors"
-                      style={{ color: 'var(--ht-text-muted)', border: '1px solid var(--ht-border)' }}
+                      onClick={() => { const link = window.location.origin + '/join/' + session.id; navigator.clipboard.writeText(link); showToast('Lien copié !') }}
+                      className="void-btn-ghost text-xs px-4 py-2.5"
                     >
                       Lien
                     </button>
                   )}
                   {session.status === 'active' && !session.paid && (
-                    <Link
-                      href={`/admin/payment/${session.id}`}
-                      className="text-xs px-3 py-2 rounded-lg transition-colors text-center"
-                      style={{ backgroundColor: 'rgba(245,158,11,0.15)', color: '#f59e0b', border: '1px solid rgba(245,158,11,0.3)' }}
+                    <Link href={`/admin/payment/${session.id}`} className="void-btn-ghost text-xs px-4 py-2.5"
+                      style={{ backgroundColor: 'rgba(249,255,0,0.1)', color: '#f9ff00', border: '1px solid rgba(249,255,0,0.3)' }}
                     >
-                      Débloquer 300 FCFA
+                      Débloquer
                     </Link>
                   )}
                   {session.status === 'active' && (
-                    <Link
-                      href={`/admin/session/${session.id}`}
-                      className="flex-1 text-center text-xs font-medium py-2 rounded-lg transition-colors"
-                      style={{ backgroundColor: 'var(--ht-primary)', color: '#fff' }}
-                    >
+                    <Link href={`/admin/session/${session.id}`} className="void-btn flex-1 text-xs text-center py-2.5">
                       Rejoindre
                     </Link>
                   )}
                   {session.status === 'active' && (
-                    <button
-                      onClick={() => closeSession(session.id)}
-                      className="text-xs px-3 py-2 rounded-lg transition-colors"
-                      style={{ color: 'var(--ht-text-muted)', border: '1px solid var(--ht-border)' }}
-                    >
+                    <button onClick={() => closeSession(session.id)} className="void-btn-ghost text-xs px-4 py-2.5">
                       Terminer
                     </button>
                   )}
@@ -276,29 +192,13 @@ export default function SessionsPage() {
             ))}
           </div>
         )}
+
+        {toast && (
+          <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-lg border border-[#00f3ff]/30 bg-[#00f3ff]/10 text-[#00f3ff] text-sm font-black uppercase tracking-tighter shadow-[0_0_20px_rgba(0,243,255,0.4)]">
+            {toast.message}
+          </div>
+        )}
       </main>
-      {toast && (
-        <div
-          className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl text-sm font-medium transition-all"
-          style={{
-            backgroundColor: toast.type === 'success' ? 'rgba(58,242,75,0.15)' : 'rgba(239,68,68,0.15)',
-            border: toast.type === 'success' ? '1px solid rgba(58,242,75,0.3)' : '1px solid rgba(239,68,68,0.3)',
-            color: toast.type === 'success' ? '#3AF24B' : '#f87171',
-          }}
-        >
-          {toast.type === 'success' ? (
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <path d="M3 8l4 4 6-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          ) : (
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.5"/>
-              <path d="M8 5v4M8 11v.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-            </svg>
-          )}
-          {toast.message}
-        </div>
-      )}
     </div>
   )
 }

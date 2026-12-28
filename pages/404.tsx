@@ -1,54 +1,32 @@
+// pages/404.tsx
+// H.Teach — 404 VOID NEON
+
 import Link from 'next/link'
 import HouetorTeachLogo from '../components/HouetorTeachLogo'
 
 export default function NotFoundPage() {
   return (
-    <div
-      className="min-h-screen flex items-center justify-center p-4"
-      style={{ backgroundColor: 'var(--ht-bg)', color: 'var(--ht-text)' }}
-    >
-      {/* Background grid */}
-      <div
-        className="fixed inset-0 opacity-5 pointer-events-none"
-        style={{
-          backgroundImage:
-            'linear-gradient(rgba(232,113,74,0.4) 1px, transparent 1px), linear-gradient(90deg, rgba(232,113,74,0.4) 1px, transparent 1px)',
-          backgroundSize: '48px 48px',
-        }}
-      />
-
-      <div className="relative text-center max-w-md">
-        <div className="inline-flex items-center justify-center mb-8">
-          <HouetorTeachLogo size="lg" />
+    <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden" style={{ backgroundColor: '#020205' }}>
+      <div className="void-grid" />
+      <div className="text-center max-w-md">
+        <div className="mb-8">
+          <HouetorTeachLogo size="lg" showText />
         </div>
 
-        <div
-          className="text-8xl font-bold mb-4 select-none"
-          style={{ color: 'var(--ht-primary)', opacity: 0.15, lineHeight: 1 }}
-        >
+        <div className="text-9xl font-black mb-4 void-neon-text select-none" style={{ lineHeight: 1 }}>
           404
         </div>
 
-        <h1 className="text-xl font-semibold mb-2" style={{ color: 'var(--ht-text)' }}>
-          Page introuvable
-        </h1>
-        <p className="text-sm mb-8" style={{ color: 'var(--ht-text-muted)' }}>
-          Cette page n&apos;existe pas ou a été déplacée.
+        <h1 className="text-2xl font-black uppercase mb-2 void-ink">Nulle part ici</h1>
+        <p className="text-sm void-text-muted mb-10">
+          Cette page n’existe pas dans le vide.
         </p>
 
-        <div className="flex items-center justify-center gap-3">
-          <Link
-            href="/"
-            className="text-sm font-medium px-5 py-2.5 rounded-lg transition-colors"
-            style={{ backgroundColor: 'var(--ht-primary)', color: '#fff' }}
-          >
-            Retour à l&apos;accueil
+        <div className="flex items-center justify-center gap-4">
+          <Link href="/" className="void-btn text-sm px-8 py-3.5">
+            Retour à l’accueil
           </Link>
-          <Link
-            href="/auth/login"
-            className="text-sm px-5 py-2.5 rounded-lg transition-colors"
-            style={{ color: 'var(--ht-text-muted)', border: '1px solid var(--ht-border)' }}
-          >
+          <Link href="/auth/login" className="void-btn-ghost text-sm px-8 py-3.5">
             Se connecter
           </Link>
         </div>

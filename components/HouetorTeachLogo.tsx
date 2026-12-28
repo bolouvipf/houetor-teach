@@ -1,6 +1,6 @@
 // components/HouetorTeachLogo.tsx
-// H.Teach logo — ellipse + geometric face + wordmark
-// Brand Kit HOUETOR 2026 — couleur signature Saphir #4F7EFF
+// H.Teach — Logo Néon Radial
+// Verre, néon cyan, forme tranchante
 
 interface LogoProps {
   size?: 'sm' | 'md' | 'lg'
@@ -8,96 +8,66 @@ interface LogoProps {
 }
 
 export default function HouetorTeachLogo({ size = 'md', showText = true }: LogoProps) {
-  // Échelles relatives à la taille de l'ellipse
-  const scales = { sm: 0.5, md: 0.75, lg: 1 }
+  const scales = { sm: 0.6, md: 1, lg: 1.4 }
   const sc = scales[size]
 
-  // Dimensions base (depuis le SVG original 300×160, ellipse cx=75 cy=80)
-  const ellipseW = Math.round(132 * sc)  // rx=66 × 2
-  const ellipseH = Math.round(70 * sc)   // ry=35 × 2
-  const svgW = showText
-    ? Math.round(300 * sc)
-    : ellipseW + 8
-  const svgH = Math.round(160 * sc)
-
-  const cx = ellipseW / 2 + 4
-  const cy = svgH / 2
-
-  // Facteur d'échelle pour les éléments internes
-  const f = sc
-
   return (
-    <svg
-      width={svgW}
-      height={svgH}
-      viewBox={`0 0 ${svgW} ${svgH}`}
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      {/* Ellipse */}
-      <ellipse
-        cx={cx}
-        cy={cy}
-        rx={Math.round(66 * f)}
-        ry={Math.round(35 * f)}
-        stroke="#4F7EFF"
-        strokeWidth={Math.max(1.5, 3 * f)}
-        fill="none"
-      />
+    <div className="flex items-center gap-2">
+      {/* Néon noyau */}
+      <div
+        className="relative w-8 h-8 rounded-lg"
+        style={{
+          width: 32 * sc,
+          height: 32 * sc,
+          background: 'radial-gradient(circle at 30% 30%, #00f3ff, #0066ff)',
+          boxShadow: '0 0 15px rgba(0,243,255,0.8), 0 0 30px rgba(0,243,255,0.4)',
+        }}
+      >
+        <div className="absolute inset-0 rounded-lg opacity-20" />
+        <svg
+          width={16 * sc}
+          height={16 * sc}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#000"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+        >
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 8v4M8 12h4" />
+        </svg>
+      </div>
 
-      {/* Yeux carrés */}
-      <rect
-        x={cx - Math.round(27 * f)}
-        y={cy - Math.round(16 * f)}
-        width={Math.round(14 * f)}
-        height={Math.round(14 * f)}
-        rx={Math.round(3 * f)}
-        fill="#F0EDE6"
-      />
-      <rect
-        x={cx + Math.round(13 * f)}
-        y={cy - Math.round(16 * f)}
-        width={Math.round(14 * f)}
-        height={Math.round(14 * f)}
-        rx={Math.round(3 * f)}
-        fill="#F0EDE6"
-      />
-
-      {/* Bouche point */}
-      <circle
-        cx={cx}
-        cy={cy + Math.round(17 * f)}
-        r={Math.round(6 * f)}
-        fill="#4F7EFF"
-      />
-
-      {/* Wordmark — affiché seulement si showText */}
       {showText && (
-        <>
-          <text
-            x={Math.round(158 * f) + 4}
-            y={Math.round(86 * f)}
-            fontFamily="'Space Grotesk', Helvetica, sans-serif"
-            fontWeight="700"
-            fontSize={Math.round(32 * f)}
-            letterSpacing="-1"
-            fill="#F0EDE6"
+        <div className="text-right">
+          <span
+            className="block text-xs font-black tracking-wider uppercase"
+            style={{
+              fontFamily: "'Orbitron', sans-serif",
+              color: '#00f3ff',
+              textShadow: '0 0 8px rgba(0,243,255,0.8)',
+              letterSpacing: '0.1em',
+              fontSize: 14 * sc,
+            }}
           >
-            <tspan fill="#4F7EFF">H.</tspan>Teach
-          </text>
-          <text
-            x={Math.round(158 * f) + 4}
-            y={Math.round(104 * f)}
-            fontFamily="'Space Grotesk', Helvetica, sans-serif"
-            fontWeight="500"
-            fontSize={Math.round(11 * f)}
-            letterSpacing="3"
-            fill="#7A9E8E"
+            H.Teach
+          </span>
+          <span
+            className="block text-[10px] font-semibold tracking-[0.2em] uppercase"
+            style={{
+              fontFamily: "'Orbitron', sans-serif",
+              color: 'rgba(0,243,255,0.4)',
+              letterSpacing: '0.2em',
+              fontSize: 8 * sc,
+            }}
           >
-            BY HOUETOR
-          </text>
-        </>
+            VOID NEON
+          </span>
+        </div>
       )}
-    </svg>
+    </div>
   )
 }

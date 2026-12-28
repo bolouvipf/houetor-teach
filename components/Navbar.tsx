@@ -1,3 +1,4 @@
+// components/Navbar.tsx
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { supabase } from '../lib/supabase/client'
@@ -18,49 +19,70 @@ export default function Navbar({ profile, currentPage }: NavbarProps) {
   }
 
   return (
-    <nav style={{ backgroundColor: 'var(--ht-bg-nav)', borderBottom: '1px solid var(--ht-border)' }}
-      className="sticky top-0 z-40 backdrop-blur-sm">
-      <div className="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between">
-        <div className="flex items-center gap-6">
-          <HouetorTeachLogo size="sm" />
-          {profile && (
-            <div className="flex items-center gap-1">
+    <nav
+      className="fixed top-0 left-0 right-0 z-50 border-b void-glass"
+      style={{ height: '72px' }}
+    >
+      <div className="max-w-7xl mx-auto px-6 h-full flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <HouetorTeachLogo size="sm" showText />
+        </div>
+
+        <div className="hidden md:flex items-center gap-3">
+          {profile ? (
+            <>
               <Link
                 href="/admin/dashboard"
-                className="text-sm px-3 py-1.5 rounded-lg transition-colors"
+                className="void-btn-ghost px-4 py-2 text-[11px]"
                 style={{
-                  color: currentPage === 'dashboard' ? 'var(--ht-text)' : 'var(--ht-text-muted)',
-                  backgroundColor: currentPage === 'dashboard' ? 'var(--ht-border)' : 'transparent'
+                  color: currentPage === 'dashboard' ? '#00f3ff' : 'rgba(138,138,154,0.8)',
+                  borderColor: currentPage === 'dashboard' ? '#00f3ff' : 'rgba(0,243,255,0.2)',
+                  backgroundColor: currentPage === 'dashboard' ? 'rgba(0,243,255,0.1)' : 'transparent',
                 }}
               >
                 Dashboard
               </Link>
               <Link
                 href="/admin/sessions"
-                className="text-sm px-3 py-1.5 rounded-lg transition-colors"
+                className="void-btn-ghost px-4 py-2 text-[11px]"
                 style={{
-                  color: currentPage === 'sessions' ? 'var(--ht-text)' : 'var(--ht-text-muted)',
-                  backgroundColor: currentPage === 'sessions' ? 'var(--ht-border)' : 'transparent'
+                  color: currentPage === 'sessions' ? '#00f3ff' : 'rgba(138,138,154,0.8)',
+                  borderColor: currentPage === 'sessions' ? '#00f3ff' : 'rgba(0,243,255,0.2)',
+                  backgroundColor: currentPage === 'sessions' ? 'rgba(0,243,255,0.1)' : 'transparent',
                 }}
               >
                 Sessions
               </Link>
-            </div>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/auth/login"
+                className="void-btn-ghost px-5 py-2 text-[11px]"
+              >
+                Connexion
+              </Link>
+              <Link
+                href="/auth/register"
+                className="void-btn px-5 py-2 text-[11px]"
+              >
+                S'inscrire
+              </Link>
+            </>
           )}
         </div>
 
         {profile && (
           <div className="flex items-center gap-3">
-            <div className="text-right hidden sm:block">
-              <p className="text-sm font-medium" style={{ color: 'var(--ht-text)' }}>{profile.fullName}</p>
-              <p className="text-xs capitalize" style={{ color: 'var(--ht-text-muted)' }}>
-                {profile.role.replace('_', ' ')}
-              </p>
+            <div className="hidden md:flex flex-col items-end text-right">
+              <span className="text-sm font-semibold void-text-cyan">{profile.fullName}</span>
+              <span className="text-[10px] void-text-muted tracking-wider uppercase">
+                {profile.role}
+              </span>
             </div>
             <button
               onClick={handleSignOut}
-              className="text-xs px-3 py-1.5 rounded-lg transition-colors"
-              style={{ color: 'var(--ht-text-muted)', border: '1px solid var(--ht-border)' }}
+              className="void-btn-ghost px-4 py-2 text-[11px]"
             >
               Déconnexion
             </button>
