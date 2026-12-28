@@ -4,9 +4,6 @@ pages_build_output_dir = ".next"
 compatibility_flags = ["nodejs_compat"]
 
 [vars]
-NEXT_PUBLIC_SUPABASE_URL = ""
-NEXT_PUBLIC_SUPABASE_ANON_KEY = ""
+NEXT_PUBLIC_SUPABASE_URL = "https://yotxgbvqzqfguqtpjlvr.supabase.co"
+NEXT_PUBLIC_SUPABASE_ANON_KEY = "sb_publishable_u1YyQl605cmiStvNA2cHWA_1r3ijYl1"
 NEXT_PUBLIC_LIVEKIT_URL = ""
-
-[[observability.metrics]]
-enabled = true

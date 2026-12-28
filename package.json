@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev -H 127.0.0.1",
     "build": "next build",
-    "build:pages": "next build && npx next-on-pages",
+    "build:pages": "npm install --legacy-peer-deps && npx next build && npx next-on-pages",
     "start": "next start",
     "lint": "next lint",
     "deploy": "npx wrangler pages deploy .next --project-name houetor-teach"
