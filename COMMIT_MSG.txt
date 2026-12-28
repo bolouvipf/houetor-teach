@@ -1,0 +1,7 @@
+Refonte complete design VOID NEON
+
+- Theme noir absolu + neon (cyan/magenta/jaune), surfaces verre, typographie Orbitron + Inter
+- Refonte de toutes les pages : Landing, Login, Register, Forgot, Update, Admin Dashboard, Admin Sessions, Student View, Join, 404
+- Mise a jour des composants : HouetorTeachLogo, Navbar, StudentGrid, WebcamView
+- Suppression des anciennes pages admin/payment et admin/session/[id]
+- Build Next.js verifie avec succes (13 routes)

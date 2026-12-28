@@ -1,0 +1,12 @@
+name = "houetor-teach"
+compatibility_date = "2026-12-28"
+pages_build_output_dir = ".next"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+NEXT_PUBLIC_SUPABASE_URL = ""
+NEXT_PUBLIC_SUPABASE_ANON_KEY = ""
+NEXT_PUBLIC_LIVEKIT_URL = ""
+
+[[observability.metrics]]
+enabled = true
